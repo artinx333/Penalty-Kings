@@ -432,11 +432,16 @@ function shoot(dx,dy){
  Math.abs(targetX-400)>150 ||
  targetY<215;
 
+ let centerShot = Math.abs(targetX-400) < 90;
+
+let saveChance = centerShot
+ ? 0.96
+ : cornerShot ? 0.48 : 0.72;
+
 let saved =
  insideGoal &&
  distance < reach &&
- Math.random() < (cornerShot ? 0.48 : 0.72) &&
- power < 0.90;
+ Math.random() < saveChance;
 
  let goal=
  insideGoal&&!saved;
