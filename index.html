@@ -4,301 +4,657 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Penalty Kings 3.3</title>
+<title>Penalty Kings 4.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071522;color:white;font-family:Tahoma,Arial;text-align:center}
-header{padding:18px;background:#102b40}
-h1{margin:0;color:#ffd34e}
-main{max-width:650px;margin:auto;padding:12px}
-.panel{background:#123149;border:1px solid #28516a;border-radius:15px;padding:13px;margin:12px 0}
-select,button{padding:12px;border:0;border-radius:10px;font-size:15px;margin:5px}
+body{
+ margin:0;background:#071522;color:white;
+ font-family:Tahoma,Arial;text-align:center
+}
+header{padding:17px;background:#102b40}
+h1{margin:0;color:#ffd34e;font-size:25px}
+main{max-width:680px;margin:auto;padding:12px}
+.panel{
+ background:#123149;border:1px solid #28516a;
+ border-radius:15px;padding:13px;margin:12px 0
+}
+button,select{
+ padding:12px;border:0;border-radius:10px;
+ font-size:14px;margin:4px
+}
+button{
+ background:#ffc83d;color:#182638;
+ font-weight:bold;cursor:pointer
+}
+button.active{background:#25d5a0}
 select{background:white;color:#102b40}
-button{background:#ffc83d;color:#182638;font-weight:bold}
+.modes{display:flex;flex-wrap:wrap;justify-content:center}
 .stats{display:flex;gap:8px}
-.stat{background:#0b2435;padding:12px;border-radius:10px;flex:1}
-
-#field{
- position:relative;width:100%;height:330px;
- overflow:hidden;border:5px solid white;
- border-radius:12px;
- background:linear-gradient(#263e56 0 34%,#167b43 34% 100%);
+.stat{background:#0b2435;padding:11px;border-radius:10px;flex:1}
+.stat b{font-size:21px;color:#ffd34e}
+canvas{
+ width:100%;display:block;border:4px solid white;
+ border-radius:12px;background:#167b43;
  touch-action:none
 }
-#crowd{
- position:absolute;top:0;width:100%;height:34%;
- background:repeating-linear-gradient(90deg,#26394c 0 9px,#42536a 9px 18px)
-}
-#goal{
- position:absolute;top:45px;left:8%;width:84%;height:145px;
- border:8px solid white;border-bottom:0;
- background:
- repeating-linear-gradient(0deg,transparent 0 18px,#ffffff40 19px 20px),
- repeating-linear-gradient(90deg,transparent 0 25px,#ffffff40 26px 27px);
- z-index:1
-}
-#keeper{
- position:absolute;width:88px;height:112px;
- left:50%;bottom:132px;
- transform:translateX(-50%);
- z-index:8;display:block;visibility:visible;opacity:1;
- transition:left .22s ease,transform .3s ease
-}
-.head{
- position:absolute;top:0;left:31px;width:27px;height:27px;
- border-radius:50%;background:#e9b88e;border:3px solid white;
- z-index:2
-}
-.body{
- position:absolute;top:27px;left:20px;width:49px;height:58px;
- background:linear-gradient(90deg,#064d9e,#1688f5,#064d9e);
- border:3px solid white;border-radius:13px 13px 7px 7px;
- z-index:2
-}
-.arm{
- position:absolute;top:34px;width:18px;height:48px;
- background:#1688f5;border:3px solid white;
- border-radius:12px;z-index:3;
- transform-origin:50% 5%;
- transition:transform .32s ease,height .32s ease
-}
-.arm.left{left:3px;transform:rotate(25deg)}
-.arm.right{right:3px;transform:rotate(-25deg)}
-
-.glove{
- position:absolute;bottom:-13px;left:-5px;
- width:26px;height:22px;
- background:#ffe34f;border:2px solid white;
- border-radius:9px;z-index:4
-}
-.leg{
- position:absolute;top:80px;width:19px;height:32px;
- background:#e8e8ed;border:2px solid white;border-radius:5px
-}
-.leg.left{left:23px}
-.leg.right{right:23px}
-
-/* حرکت واقعی دست ها هنگام شیرجه */
-#keeper.diving .arm.left{
- height:67px;
- transform:rotate(135deg);
-}
-#keeper.diving .arm.right{
- height:67px;
- transform:rotate(-135deg);
-}
-#keeper.diving .body{
- transform:rotate(-8deg);
-}
-#keeper.diving{
- transform:translateX(-50%) rotate(-7deg) scale(1.05);
-}
-#keeper .body{transition:transform .3s ease}
-
-#ball{
- position:absolute;bottom:12px;left:calc(50% - 13px);
- width:26px;height:26px;border-radius:50%;
- background:radial-gradient(circle at 35% 30%,white 0 20%,#222 22% 30%,white 32%);
- border:2px solid #222;z-index:10
-}
-#message{font-size:19px;font-weight:bold;min-height:32px;color:#ffd34e}
-small{color:#c6d6e2}
+#message{font-size:18px;font-weight:bold;color:#ffd34e;min-height:30px}
+small{color:#c6d6e2;line-height:2}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
-<h1>⚽ PENALTY KINGS 3.3</h1>
-<small>IMPOSSIBLE MODE 👑</small>
+<h1>⚽ PENALTY KINGS 4.0</h1>
+<small>THE ULTIMATE FOOTBALL CHALLENGE 👑</small>
 </header>
 
 <main>
+
 <div class="panel">
-<b>🧤 انتخاب دروازه‌بان</b><br>
+<b>🎮 انتخاب حالت بازی</b>
+<div class="modes">
+<button class="active" id="penBtn" onclick="setMode('penalty')">⚽ پنالتی</button>
+<button id="keepBtn" onclick="setMode('keeper')">🧤 دروازه‌بانی</button>
+<button id="freeBtn" onclick="setMode('free')">🎯 ضربه آزاد</button>
+</div>
+<hr style="border-color:#28516a">
+<b>🧤 سطح دروازه‌بان</b><br>
 <select id="level">
 <option value="easy">معمولی 🟢</option>
 <option value="pro">حرفه‌ای 🔵</option>
-<option value="legend" selected>افسانه‌ای 🔴</option>
+<option value="nightmare">کابوس ☠️</option>
+<option value="legend">افسانه‌ای 👑</option>
 </select>
 <button onclick="startGame()">شروع بازی</button>
 </div>
 
 <div class="panel stats">
-<div class="stat">گل‌ها<br><b id="goals">0</b></div>
+<div class="stat">امتیاز تو<br><b id="score">0</b></div>
 <div class="stat">شوت‌ها<br><b id="shots">0</b></div>
 <div class="stat">باقی‌مانده<br><b id="left">5</b></div>
 </div>
 
-<div id="field">
-<div id="crowd"></div>
-<div id="goal"></div>
+<canvas id="game" width="600" height="420"></canvas>
 
-<div id="keeper">
-<div class="head"></div>
-<div class="body"></div>
-
-<div class="arm left">
-<div class="glove"></div>
-</div>
-<div class="arm right">
-<div class="glove"></div>
-</div>
-
-<div class="leg left"></div>
-<div class="leg right"></div>
-</div>
-
-<div id="ball"></div>
-</div>
-
-<p><small>از روی توپ به سمت دروازه بکش و رها کن!</small></p>
+<p><small id="instruction">از روی توپ به سمت دروازه بکش و رها کن!</small></p>
 <div id="message">آماده‌ای؟ ⚽</div>
-<button onclick="resetGame()">🔄 شروع دوباره</button>
+
+<button onclick="startGame()">🔄 شروع دوباره</button>
 
 <div class="panel">
 <b>🏆 نتیجه مسابقه</b>
 <p id="result">هنوز بازی شروع نشده</p>
 </div>
+
 </main>
 
 <script>
-const field=document.getElementById("field");
-const ball=document.getElementById("ball");
-const keeper=document.getElementById("keeper");
-const message=document.getElementById("message");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-let goals=0,shots=0,drag=false,start=null;
+const $=id=>document.getElementById(id);
+
+let mode="penalty";
+let score=0,shots=0;
 let locked=false,finished=false;
+let dragging=false;
+let start=null;
+let path=[];
+let ball={x:300,y:365};
+let keeperX=300;
+let keeperDive=0;
+let ballAnim=null;
+let wallCount=4;
+let particles=[];
+let lastResult="";
 
-function update(){
- document.getElementById("goals").textContent=goals;
- document.getElementById("shots").textContent=shots;
- document.getElementById("left").textContent=5-shots;
+const total=5;
+
+function level(){
+ return $("level").value;
+}
+
+function setMode(m){
+ if(locked)return;
+ mode=m;
+
+ $("penBtn").classList.toggle("active",m==="penalty");
+ $("keepBtn").classList.toggle("active",m==="keeper");
+ $("freeBtn").classList.toggle("active",m==="free");
+
+ const instructions={
+ penalty:"از روی توپ به سمت دروازه بکش و رها کن!",
+ keeper:"بات شوت می‌زند؛ با انگشت به چپ و راست حرکت کن!",
+ free:"با انگشت مسیر منحنی توپ را رسم کن و رها کن!"
+ };
+
+ $("instruction").textContent=instructions[m];
+ startGame();
 }
 
 function startGame(){
- resetGame();
- message.textContent="بزن بریم! 🎯";
-}
-
-function resetGame(){
- goals=0;
+ score=0;
  shots=0;
  locked=false;
  finished=false;
+ dragging=false;
+ path=[];
+ ballAnim=null;
+ keeperX=300;
+ keeperDive=0;
+ particles=[];
+ ball={x:300,y:365};
 
- keeper.style.left="50%";
- keeper.classList.remove("diving");
-
- ball.style.transition="none";
- ball.style.left="calc(50% - 13px)";
- ball.style.bottom="12px";
-
- document.getElementById("result").textContent="مسابقه در جریان است";
- message.textContent="پنج ضربه فرصت داری!";
+ $("message").textContent="بزن بریم! 🔥";
+ $("result").textContent="مسابقه در جریان است";
  update();
+ draw();
 }
 
-field.addEventListener("pointerdown",e=>{
- if(locked||finished||shots>=5)return;
- drag=true;
- const r=field.getBoundingClientRect();
- start={x:e.clientX-r.left,y:e.clientY-r.top};
+function update(){
+ $("score").textContent=score;
+ $("shots").textContent=shots;
+ $("left").textContent=total-shots;
+}
+
+function drawField(){
+ const g=ctx.createLinearGradient(0,0,0,420);
+ g.addColorStop(0,"#263e56");
+ g.addColorStop(.34,"#263e56");
+ g.addColorStop(.35,"#167b43");
+ g.addColorStop(1,"#116b39");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,600,420);
+
+ ctx.fillStyle="#40536a";
+ for(let i=0;i<600;i+=24){
+  ctx.fillRect(i,0,12,135);
+ }
+
+ // خطوط زمین
+ ctx.strokeStyle="#ffffff55";
+ ctx.lineWidth=2;
+ ctx.strokeRect(70,190,460,230);
+ ctx.strokeRect(170,190,260,110);
+ ctx.beginPath();
+ ctx.arc(300,300,65,0,Math.PI*2);
+ ctx.stroke();
+
+ // دروازه
+ ctx.fillStyle="#ffffff16";
+ ctx.fillRect(95,65,410,140);
+
+ ctx.strokeStyle="white";
+ ctx.lineWidth=9;
+ ctx.beginPath();
+ ctx.moveTo(95,205);
+ ctx.lineTo(95,65);
+ ctx.lineTo(505,65);
+ ctx.lineTo(505,205);
+ ctx.stroke();
+
+ // تور
+ ctx.strokeStyle="#ffffff50";
+ ctx.lineWidth=1;
+ for(let x=105;x<505;x+=25){
+  ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(x,205);ctx.stroke();
+ }
+ for(let y=80;y<205;y+=20){
+  ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(500,y);ctx.stroke();
+ }
+}
+
+function drawKeeper(){
+ const x=keeperX;
+ const y=160;
+
+ ctx.save();
+ ctx.translate(x,y);
+
+ // شیرجه
+ if(keeperDive!==0){
+  ctx.rotate(keeperDive*.35);
+ }
+
+ // پاها
+ ctx.fillStyle="#eeeeee";
+ ctx.fillRect(-18,37,15,37);
+ ctx.fillRect(4,37,15,37);
+
+ // بدن
+ ctx.fillStyle="#0879df";
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.roundRect(-25,-20,50,62,12);
+ ctx.fill();ctx.stroke();
+
+ // سر
+ ctx.fillStyle="#e9b88e";
+ ctx.beginPath();ctx.arc(0,-35,17,0,Math.PI*2);
+ ctx.fill();ctx.stroke();
+
+ // دست چپ
+ ctx.strokeStyle="#1688f5";
+ ctx.lineWidth=13;
+ ctx.lineCap="round";
+ ctx.beginPath();
+ ctx.moveTo(-20,-8);
+ ctx.lineTo(-42,-30-keeperDive*12);
+ ctx.stroke();
+
+ // دست راست
+ ctx.beginPath();
+ ctx.moveTo(20,-8);
+ ctx.lineTo(42,-30+keeperDive*12);
+ ctx.stroke();
+
+ // دستکش
+ ctx.fillStyle="#ffe34f";
+ ctx.beginPath();
+ ctx.arc(-42,-30-keeperDive*12,10,0,Math.PI*2);
+ ctx.arc(42,-30+keeperDive*12,10,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function drawWall(){
+ if(mode!=="free")return;
+
+ for(let i=0;i<wallCount;i++){
+  const x=220+i*42;
+
+  ctx.fillStyle="#e8e8ed";
+  ctx.fillRect(x-12,222,24,49);
+
+  ctx.fillStyle="#d8a57e";
+  ctx.beginPath();
+  ctx.arc(x,212,12,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#d52d36";
+  ctx.fillRect(x-12,226,24,16);
+ }
+}
+
+function drawBall(x,y){
+ ctx.save();
+ ctx.shadowColor="#000";
+ ctx.shadowBlur=7;
+
+ const grad=ctx.createRadialGradient(x-5,y-6,2,x,y,15);
+ grad.addColorStop(0,"white");
+ grad.addColorStop(1,"#b8c2ca");
+
+ ctx.fillStyle=grad;
+ ctx.beginPath();
+ ctx.arc(x,y,13,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#222";
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ ctx.fillStyle="#222";
+ for(let i=0;i<5;i++){
+  const a=i*Math.PI*2/5;
+  ctx.beginPath();
+  ctx.arc(x+7*Math.cos(a),y+7*Math.sin(a),3,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.restore();
+}
+
+function draw(){
+ drawField();
+ drawWall();
+ drawKeeper();
+
+ // مسیر کشیده شده
+ if(mode==="free"&&path.length>1){
+  ctx.strokeStyle="#ffe34f";
+  ctx.lineWidth=5;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(path[0].x,path[0].y);
+  for(let p of path)ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+ }
+
+ for(let p of particles){
+  ctx.fillStyle=p.color;
+  ctx.globalAlpha=p.life;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,4,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ drawBall(ball.x,ball.y);
+
+ // عنوان کوچک
+ ctx.fillStyle="white";
+ ctx.font="bold 15px Tahoma";
+ ctx.textAlign="center";
+ ctx.fillText(
+  mode==="penalty"?"PENALTY MODE":
+  mode==="keeper"?"GOALKEEPER MODE":"FREE KICK MODE",
+  300,25
+ );
+}
+
+function pos(e){
+ const r=canvas.getBoundingClientRect();
+ return {
+  x:(e.clientX-r.left)*600/r.width,
+  y:(e.clientY-r.top)*420/r.height
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(locked||finished)return;
+ const p=pos(e);
+
+ if(mode==="keeper"){
+  dragging=true;
+  keeperX=p.x;
+  draw();
+  return;
+ }
+
+ dragging=true;
+ start=p;
+ path=[p];
 });
 
-field.addEventListener("pointerup",e=>{
- if(!drag||locked)return;
- drag=false;
+canvas.addEventListener("pointermove",e=>{
+ const p=pos(e);
 
- const r=field.getBoundingClientRect();
- const x=e.clientX-r.left;
- const y=e.clientY-r.top;
- const dx=x-start.x;
- const dy=y-start.y;
+ if(mode==="keeper"&&dragging&&!locked){
+  keeperX=Math.max(110,Math.min(490,p.x));
+  draw();
+  return;
+ }
 
- if(dy>-10)return;
- shoot(dx,dy);
+ if(dragging&&mode==="free"){
+  path.push(p);
+  draw();
+ }
 });
 
-field.addEventListener("pointercancel",()=>{
- drag=false;
+canvas.addEventListener("pointerup",e=>{
+ if(!dragging)return;
+ dragging=false;
+
+ if(locked||finished)return;
+
+ const p=pos(e);
+
+ if(mode==="keeper"){
+  return;
+ }
+
+ if(mode==="penalty"){
+  const dx=p.x-start.x;
+  const dy=p.y-start.y;
+
+  if(dy<-10){
+   penaltyShot(dx,dy);
+  }
+ }
+
+ if(mode==="free"){
+  if(path.length<3){
+   $("message").textContent="مسیر شوت رو طولانی‌تر بکش!";
+   path=[];
+   draw();
+   return;
+  }
+  freeShot();
+ }
 });
 
-function shoot(dx,dy){
+canvas.addEventListener("pointercancel",()=>{
+ dragging=false;
+});
+
+function keeperReaction(targetX,targetY){
+ const l=level();
+
+ if(l==="easy")return .35;
+ if(l==="pro")return .65;
+ if(l==="nightmare")return .88;
+ return 1;
+}
+
+function penaltyShot(dx,dy){
  locked=true;
  shots++;
 
- const width=field.clientWidth;
- const targetX=Math.max(15,Math.min(width-15,width/2+dx*1.35));
- const targetY=Math.max(55,Math.min(180,150+dy*.45));
- const power=Math.min(1,Math.sqrt(dx*dx+dy*dy)/300);
- const level=document.getElementById("level").value;
+ const targetX=Math.max(105,Math.min(495,300+dx*1.35));
+ const targetY=Math.max(70,Math.min(195,180+dy*.45));
 
- const skill={easy:.43,pro:.67,legend:1}[level];
- const corner=Math.abs(targetX-width/2)>width*.30||targetY<105;
- const reaction=corner?skill*.55:skill;
- const keeperX=width/2+(targetX-width/2)*reaction;
+ const corner=Math.abs(targetX-300)>125||targetY<115;
+ const reaction=keeperReaction(targetX,targetY);
+ const predicted=300+(targetX-300)*reaction;
 
- keeper.style.left=(keeperX/width*100)+"%";
+ keeperX=predicted;
+ keeperDive=targetX<300?-1:1;
 
- // شروع انیمیشن شیرجه
- keeper.classList.remove("diving");
- void keeper.offsetWidth;
- keeper.classList.add("diving");
+ const distance=Math.abs(targetX-predicted);
+ const l=level();
+
+ let saved=false;
+ const inside=targetX>100&&targetX<500&&targetY>65&&targetY<205;
+
+ if(inside){
+  if(l==="legend")saved=true;
+  else if(l==="easy")saved=distance<45&&Math.random()<.65;
+  else if(l==="pro")saved=distance<70&&Math.random()<.8;
+  else saved=distance<90&&Math.random()<.94;
+ }
+
+ animateBall([{x:300,y:365},{x:targetX,y:targetY}],()=>{
+  finishShot(inside,saved,"penalty");
+ });
+}
+
+function freeShot(){
+ locked=true;
+ shots++;
+
+ const l=level();
+
+ // مسیر را به نقاط قابل حرکت تبدیل می‌کنیم
+ const points=path.map(p=>({x:p.x,y:p.y}));
+ path=[];
+
+ const last=points[points.length-1];
+ const inside=last.x>100&&last.x<500&&last.y>65&&last.y<205;
+
+ keeperX=300+(last.x-300)*keeperReaction(last.x,last.y);
+ keeperDive=last.x<300?-1:1;
+
+ const distance=Math.abs(last.x-keeperX);
+ let saved=false;
+
+ if(inside){
+  if(l==="legend")saved=true;
+  else if(l==="easy")saved=distance<60&&Math.random()<.55;
+  else if(l==="pro")saved=distance<85&&Math.random()<.75;
+  else saved=distance<105&&Math.random()<.9;
+ }
+
+ // برخورد با دیوار
+ let wallHit=false;
+ for(let p of points){
+  if(p.y>210&&p.y<275&&p.x>205&&p.x<395){
+   wallHit=true;
+   break;
+  }
+ }
+
+ animateBall(points,()=>{
+  if(wallHit){
+   finishShot(false,true,"wall");
+  }else{
+   finishShot(inside,saved,"free");
+  }
+ });
+}
+
+function animateBall(points,callback){
+ if(points.length<2){
+  locked=false;return;
+ }
+
+ let segment=0;
+ let progress=0;
+ const speed=.055;
+
+ function frame(){
+  if(segment>=points.length-1){
+   callback();
+   return;
+  }
+
+  progress+=speed;
+
+  const a=points[segment];
+  const b=points[segment+1];
+
+  ball.x=a.x+(b.x-a.x)*progress;
+  ball.y=a.y+(b.y-a.y)*progress;
+
+  if(progress>=1){
+   segment++;
+   progress=0;
+  }
+
+  draw();
+  requestAnimationFrame(frame);
+ }
+
+ requestAnimationFrame(frame);
+}
+
+function botShot(){
+ locked=true;
+ shots++;
+
+ const l=level();
+
+ // هوش بات: سطح بالاتر، شوت‌های دقیق‌تر
+ let targetX;
+
+ if(l==="easy")targetX=110+Math.random()*380;
+ else if(l==="pro")targetX=Math.random()<.5?120+Math.random()*110:370+Math.random()*110;
+ else targetX=Math.random()<.5?105+Math.random()*80:415+Math.random()*80;
+
+ const targetY=85+Math.random()*95;
 
  const distance=Math.abs(targetX-keeperX);
- const reach=level==="easy"?42:level==="pro"?65:1000;
- const inside=targetX>width*.08&&targetX<width*.92&&targetY>45&&targetY<190;
+ const saved=distance<48;
 
- const saved=inside&&(
-  level==="legend"||
-  (distance<reach&&Math.random()<(corner?.48:level==="pro"?.75:.55)&&power<.98)
- );
+ keeperDive=targetX<keeperX?-1:1;
 
- ball.style.transition="all .42s ease";
- ball.style.left=(targetX-13)+"px";
- ball.style.bottom=(field.clientHeight-targetY-13)+"px";
+ animateBall([
+  {x:300,y:365},
+  {x:300+(targetX-300)*.4,y:270},
+  {x:targetX,y:targetY}
+ ],()=>{
+  if(saved){
+   score++;
+   $("message").textContent="مهار فوق‌العاده! 🧤🔥";
+   makeParticles(targetX,targetY,"#ffe34f");
+  }else{
+   $("message").textContent="گل شد! بات امتیاز گرفت! 😈";
+  }
+  endRound();
+ });
+}
+
+function finishShot(inside,saved,type){
+ if(type==="wall"){
+  $("message").textContent="برخورد به دیوار دفاعی! 🧱";
+ }else if(!inside){
+  $("message").textContent="توپ بیرون رفت! 😅";
+ }else if(saved){
+  $("message").textContent="دروازه‌بان گرفت! 🧤";
+ }else{
+  score++;
+  $("message").textContent="گـــــل! چه شوتی! 🔥";
+  makeParticles(ball.x,ball.y,"#ffe34f");
+ }
+
+ if(type==="free"&&!inside){
+  $("message").textContent="ضربه آزاد از کنار دروازه رفت! 😅";
+ }
+
+ endRound();
+}
+
+function makeParticles(x,y,color){
+ for(let i=0;i<18;i++){
+  particles.push({
+   x,y,
+   life:1,
+   color,
+   vx:(Math.random()-.5)*7,
+   vy:(Math.random()-.5)*7
+  });
+ }
+}
+
+function endRound(){
+ update();
 
  setTimeout(()=>{
-  if(!inside){
-   message.textContent="بیرون رفت! 😅";
-  }else if(saved){
-   message.textContent=level==="legend"
-    ?"غیرممکنه! دروازه‌بان افسانه‌ای گرفت! 👑🧤"
-    :"چه واکنشی! دروازه‌بان گرفت! 🧤";
-  }else{
-   goals++;
-   message.textContent="گـــــل! چه شوتی! 🔥";
-  }
-
-  update();
-
-  if(shots>=5){
+  if(shots>=total){
    finished=true;
-   document.getElementById("result").textContent=
-    `نتیجه نهایی: ${goals} گل از 5 ضربه`;
+   const title=mode==="keeper"?"مهارهای تو":"گل‌های تو";
+   $("result").textContent=title+": "+score+" از 5";
 
-   message.textContent=level==="legend"
-    ?"هیچ‌کس نمی‌تونه از این دروازه‌بان گل بزنه! ☠️"
-    :goals>=4?"قهرمان پنالتی‌ها شدی! 🏆"
-    :goals>=2?"خوب بازی کردی! 👏"
-    :"دوباره تلاش کن! 💪";
+   $("message").textContent=
+    mode==="keeper"
+    ?score>=4?"دیوار غیرقابل عبور! 🏆":"تمرین کن، قهرمان! 💪"
+    :score>=4?"قهرمان پنالتی‌ها شدی! 🏆":
+    score>=2?"خوب بازی کردی! 👏":"دوباره تلاش کن! 💪";
   }
 
-  setTimeout(()=>{
-   ball.style.transition="none";
-   ball.style.left="calc(50% - 13px)";
-   ball.style.bottom="12px";
+  ball={x:300,y:365};
+  keeperX=300;
+  keeperDive=0;
+  particles=[];
+  locked=false;
+  path=[];
+  draw();
+ },850);
+}
 
-   keeper.style.left="50%";
-   keeper.classList.remove("diving");
+function animateParticles(){
+ for(let p of particles){
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.life-=.025;
+ }
+ particles=particles.filter(p=>p.life>0);
+}
 
-   locked=false;
-  },550);
-
- },450);
+function loop(){
+ if(particles.length){
+  animateParticles();
+  if(!locked)draw();
+ }
+ requestAnimationFrame(loop);
 }
 
 update();
+draw();
+loop();
 </script>
 </body>
 </html>
