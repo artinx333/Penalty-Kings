@@ -428,10 +428,15 @@ function shoot(dx,dy){
  let cornerBonus=Math.abs(targetX-400)>155?25:0;
  reach-=cornerBonus;
 
- let saved=
- insideGoal&&
- distance<reach&&
- Math.random()<.90;
+ let cornerShot =
+ Math.abs(targetX-400)>150 ||
+ targetY<215;
+
+let saved =
+ insideGoal &&
+ distance < reach &&
+ Math.random() < (cornerShot ? 0.48 : 0.72) &&
+ power < 0.90;
 
  let goal=
  insideGoal&&!saved;
