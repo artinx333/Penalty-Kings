@@ -33,6 +33,31 @@ button{background:#ffc83d;color:#182638;font-weight:bold}
 #ball{position:absolute;bottom:12px;left:calc(50% - 13px);width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,white 0 20%,#222 22% 30%,white 32%);border:2px solid #222;z-index:10}
 #message{font-size:19px;font-weight:bold;min-height:32px;color:#ffd34e}
 small{color:#c6d6e2}
+
+#keeper.diving{
+  transform:translateX(-50%) scale(1.12) rotate(25deg);
+}
+#keeper.diving .arm.left{
+  transform:rotate(85deg);
+  transform-origin:top center;
+  height:65px;
+}
+#keeper.diving .arm.right{
+  transform:rotate(-85deg);
+  transform-origin:top center;
+  height:65px;
+}
+#keeper.diving .glove.left{
+  top:88px;
+}
+#keeper.diving .glove.right{
+  top:88px;
+}
+#keeper .arm,
+#keeper .glove{
+  transition:all .25s ease;
+ }
+ 
 </style>
 </head>
 <body>
@@ -137,7 +162,8 @@ function shoot(dx,dy){
  const corner=Math.abs(targetX-width/2)>width*.30||targetY<105;
  const reaction=corner?skill*.55:skill;
  const keeperX=width/2+(targetX-width/2)*reaction;
- keeper.style.left=(keeperX/width*100)+"%";
+ keeper.style.left=(keeperX/width*100)+"%"; keeper.classList.add("diving");
+keeper.classList.add("diving");
  const distance=Math.abs(targetX-keeperX);
  const reach=level==="easy"?42:level==="pro"?65:1000;
  const inside=targetX>width*.08&&targetX<width*.92&&targetY>45&&targetY<190;
@@ -165,7 +191,8 @@ function shoot(dx,dy){
    ball.style.left="calc(50% - 13px)";
    ball.style.bottom="12px";
    keeper.style.left="50%";
-   keeper.style.transform="translateX(-50%)";
+  keeper.style.transform="";
+keeper.classList.remove("diving");
    locked=false;
   },550);
  },450);
