@@ -3,102 +3,103 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Penalty Kings 3.0</title>
-
-keeper{
-  display:block !important;
-  position:absolute !important;
-  bottom:0 !important;
-  left:50%;
-  transform:translateX(-50%);
-  width:48px !important;
-  height:76px !important;
-  background:#e9a323 !important;
-  border:4px solid white !important;
-  border-radius:18px 18px 8px 8px !important;
-  z-index:10 !important;
-  visibility:visible !important;
-  opacity:1 !important;
-}
-keeper:before{
-  content:"";
-  position:absolute;
-  top:-25px;
-  left:8px;
-  width:25px;
-  height:25px;
-  border-radius:50%;
-  background:#f0c39b;
-  border:2px solid white;}
- <style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penalty Kings 3.1</title>
+<style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#071522;color:white;
- font-family:Tahoma,Arial;text-align:center;
+ font-family:Tahoma,Arial;text-align:center
 }
 header{padding:18px;background:#102b40}
-h1{margin:0;color:#ffd34e;font-size:27px}
-main{max-width:650px;margin:auto;padding:14px}
+h1{margin:0;color:#ffd34e}
+main{max-width:650px;margin:auto;padding:12px}
 .panel{
  background:#123149;border:1px solid #28516a;
- border-radius:16px;padding:14px;margin:12px 0;
+ border-radius:15px;padding:13px;margin:12px 0
 }
 select,button{
  padding:12px;border:0;border-radius:10px;
- font-size:15px;margin:5px;
+ font-size:15px;margin:5px
 }
-select{background:#eaf4ff;color:#102b40}
-button{
- background:#ffc83d;color:#182638;
- font-weight:bold;cursor:pointer;
-}
-button:active{transform:scale(.97)}
+select{background:white;color:#102b40}
+button{background:#ffc83d;color:#182638;font-weight:bold}
+.stats{display:flex;gap:8px}
+.stat{background:#0b2435;padding:12px;border-radius:10px;flex:1}
 #field{
  position:relative;width:100%;height:330px;
  overflow:hidden;border:5px solid white;
  border-radius:12px;
- background:linear-gradient(#287a9c 0 34%,#167b43 34% 100%);
- touch-action:none;
+ background:linear-gradient(#263e56 0 34%,#167b43 34% 100%);
+ touch-action:none
 }
 #crowd{
  position:absolute;top:0;width:100%;height:34%;
- background:repeating-linear-gradient(90deg,#26394c 0 9px,#42536a 9px 18px);
+ background:repeating-linear-gradient(90deg,#26394c 0 9px,#42536a 9px 18px)
 }
 #goal{
  position:absolute;top:45px;left:8%;width:84%;height:145px;
  border:8px solid white;border-bottom:0;
- background:repeating-linear-gradient(0deg,transparent 0 18px,#ffffff40 19px 20px),
+ background:
+ repeating-linear-gradient(0deg,transparent 0 18px,#ffffff40 19px 20px),
  repeating-linear-gradient(90deg,transparent 0 25px,#ffffff40 26px 27px);
+ z-index:1
 }
 #keeper{
- position:absolute;bottom:0;left:50%;
+ position:absolute;
+ width:88px;height:112px;
+ left:50%;bottom:132px;
  transform:translateX(-50%);
- width:48px;height:76px;border-radius:18px 18px 8px 8px;
- background:#e9a323;border:4px solid white;
- transition:left .25s;
- z-index:3;
+ z-index:8;
+ display:block;
+ visibility:visible;
+ opacity:1;
+ transition:left .25s,transform .25s;
 }
-#keeper:before{
- content:"";position:absolute;top:-25px;left:8px;
- width:25px;height:25px;border-radius:50%;
- background:#f0c39b;border:2px solid white;
+.head{
+ position:absolute;top:0;left:31px;
+ width:27px;height:27px;
+ border-radius:50%;
+ background:#e9b88e;border:3px solid #fff
 }
+.body{
+ position:absolute;top:27px;left:20px;
+ width:49px;height:58px;
+ background:linear-gradient(90deg,#064d9e,#1688f5,#064d9e);
+ border:3px solid white;border-radius:13px 13px 7px 7px
+}
+.arm{
+ position:absolute;top:34px;width:18px;height:48px;
+ background:#1688f5;border:3px solid white;
+ border-radius:12px
+}
+.arm.left{left:3px;transform:rotate(25deg)}
+.arm.right{right:3px;transform:rotate(-25deg)}
+.glove{
+ position:absolute;top:72px;width:22px;height:19px;
+ background:#ffe34f;border:2px solid white;border-radius:8px
+}
+.glove.left{left:0}
+.glove.right{right:0}
+.leg{
+ position:absolute;top:80px;width:19px;height:32px;
+ background:#e8e8ed;border:2px solid white;border-radius:5px
+}
+.leg.left{left:23px}
+.leg.right{right:23px}
 #ball{
  position:absolute;bottom:12px;left:calc(50% - 13px);
  width:26px;height:26px;border-radius:50%;
  background:radial-gradient(circle at 35% 30%,white 0 20%,#222 22% 30%,white 32%);
- border:2px solid #222;z-index:5;
+ border:2px solid #222;z-index:10
 }
-#message{font-size:20px;font-weight:bold;min-height:32px;color:#ffd34e}
-.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
-.stat{background:#0b2435;padding:12px;border-radius:10px;flex:1}
+#message{font-size:19px;font-weight:bold;min-height:32px;color:#ffd34e}
 small{color:#c6d6e2}
 </style>
 </head>
 <body>
 <header>
-<h1>⚽ PENALTY KINGS 3.0</h1>
+<h1>⚽ PENALTY KINGS 3.1</h1>
 <small>پادشاه ضربات پنالتی شو!</small>
 </header>
 <main>
@@ -112,23 +113,34 @@ small{color:#c6d6e2}
 <button onclick="startGame()">شروع بازی</button>
 </div>
 
-<div class="panel">
-<div class="stats">
+<div class="panel stats">
 <div class="stat">گل‌ها<br><b id="goals">0</b></div>
 <div class="stat">شوت‌ها<br><b id="shots">0</b></div>
 <div class="stat">باقی‌مانده<br><b id="left">5</b></div>
-</div>
 </div>
 
 <div id="field">
 <div id="crowd"></div>
 <div id="goal"></div>
-<div id="keeper"></div>
+
+<div id="keeper">
+<div class="head"></div>
+<div class="body"></div>
+<div class="arm left"></div>
+<div class="arm right"></div>
+<div class="glove left"></div>
+<div class="glove right"></div>
+<div class="leg left"></div>
+<div class="leg right"></div>
+</div>
+
 <div id="ball"></div>
 </div>
+
 <p><small>از روی توپ به سمت دروازه بکش و رها کن!</small></p>
 <div id="message">آماده‌ای؟ ⚽</div>
 <button onclick="resetGame()">🔄 شروع دوباره</button>
+
 <div class="panel">
 <b>🏆 نتیجه مسابقه</b>
 <p id="result">هنوز بازی شروع نشده</p>
@@ -140,83 +152,106 @@ const field=document.getElementById("field");
 const ball=document.getElementById("ball");
 const keeper=document.getElementById("keeper");
 const message=document.getElementById("message");
-let goals=0,shots=0,drag=false,start=null,locked=false,finished=false;
+
+let goals=0,shots=0,drag=false,start=null;
+let locked=false,finished=false;
 
 function update(){
  document.getElementById("goals").textContent=goals;
  document.getElementById("shots").textContent=shots;
  document.getElementById("left").textContent=5-shots;
 }
+
 function startGame(){
  resetGame();
  message.textContent="بزن بریم! 🎯";
 }
+
 function resetGame(){
  goals=0;shots=0;locked=false;finished=false;
  keeper.style.left="50%";
- ball.style.left="calc(50% - 13px)";
+ keeper.style.transform="translateX(-50%)";
  document.getElementById("result").textContent="مسابقه در جریان است";
  message.textContent="پنج ضربه فرصت داری!";
  update();
 }
-function pointerDown(e){
+
+field.addEventListener("pointerdown",e=>{
  if(locked||finished||shots>=5)return;
  drag=true;
  const r=field.getBoundingClientRect();
  start={x:e.clientX-r.left,y:e.clientY-r.top};
-}
-function pointerUp(e){
+});
+
+field.addEventListener("pointerup",e=>{
  if(!drag||locked)return;
  drag=false;
  const r=field.getBoundingClientRect();
- const x=e.clientX-r.left,y=e.clientY-r.top;
+ const x=e.clientX-r.left;
+ const y=e.clientY-r.top;
  const dx=x-start.x,dy=y-start.y;
  if(dy>-10)return;
  shoot(dx,dy);
-}
-field.addEventListener("pointerdown",pointerDown);
-field.addEventListener("pointerup",pointerUp);
+});
 
 function shoot(dx,dy){
- locked=true;shots++;
+ locked=true;
+ shots++;
+
  const width=field.clientWidth;
  const targetX=Math.max(15,Math.min(width-15,width/2+dx*1.35));
  const targetY=Math.max(55,Math.min(180,150+dy*.45));
  const power=Math.min(1,Math.sqrt(dx*dx+dy*dy)/300);
  const level=document.getElementById("level").value;
- const keeperSkill={easy:.43,pro:.67,legend:.84}[level];
- const center=Math.abs(targetX-width/2);
- const corner=center>width*.30||targetY<105;
- let reaction=keeperSkill*(corner?.55:1);
- reaction=Math.max(.15,Math.min(.94,reaction));
+
+ const skill={easy:.43,pro:.67,legend:.84}[level];
+ const corner=Math.abs(targetX-width/2)>width*.30||targetY<105;
+ const reaction=corner?skill*.55:skill;
  const keeperX=width/2+(targetX-width/2)*reaction;
+
  keeper.style.left=(keeperX/width*100)+"%";
+ keeper.style.transform="translateX(-50%) rotate(0deg)";
+
  const distance=Math.abs(targetX-keeperX);
- const reach=level==="easy"?55:level==="pro"?68:78;
+ const reach=level==="easy"?42:level==="pro"?55:65;
  const inside=targetX>width*.08&&targetX<width*.92&&targetY>45&&targetY<190;
- const saved=inside&&distance<reach&&Math.random()<(level==="legend"?.88:level==="pro"?.78:.58)&&power<.98;
+
+ const saveChance=corner?.48:level==="legend"?.88:level==="pro"?.75:.55;
+ const saved=inside&&distance<reach&&Math.random()<saveChance&&power<.98;
+
  ball.style.transition="all .42s ease";
  ball.style.left=(targetX-13)+"px";
  ball.style.bottom=(field.clientHeight-targetY-13)+"px";
+
  setTimeout(()=>{
-  if(!inside){message.textContent="بیرون رفت! 😅"}
-  else if(saved){message.textContent="چه واکنشی! دروازه‌بان گرفت! 🧤"}
-  else{goals++;message.textContent="گـــــل! چه شوتی! 🔥"}
+  if(!inside){
+   message.textContent="بیرون رفت! 😅";
+  }else if(saved){
+   message.textContent="چه واکنشی! دروازه‌بان گرفت! 🧤";
+  }else{
+   goals++;
+   message.textContent="گـــــل! چه شوتی! 🔥";
+  }
+
   update();
+
   if(shots>=5){
    finished=true;
    document.getElementById("result").textContent=
-    `نتیجه نهایی: ${goals} گل از 5 ضربه`;
+   `نتیجه نهایی: ${goals} گل از 5 ضربه`;
    message.textContent=goals>=4?"قهرمان پنالتی‌ها شدی! 🏆":
-    goals>=2?"خوب بازی کردی! 👏":"دوباره تلاش کن! 💪";
+   goals>=2?"خوب بازی کردی! 👏":"دوباره تلاش کن! 💪";
   }
+
   setTimeout(()=>{
    ball.style.transition="none";
    ball.style.left="calc(50% - 13px)";
    ball.style.bottom="12px";
    keeper.style.left="50%";
+   keeper.style.transform="translateX(-50%)";
    locked=false;
   },550);
+
  },450);
 }
 update();
