@@ -1,0 +1,33 @@
+// chance: احتمال ماندن گل در [مبتدی، متوسط، حرفه‌ای، کابوس، افسانه‌ای]
+const NEW_STARS=[
+ {name:'نیمار',num:'۱۰',color:'#0f766e',curve:true,chance:[1,1,1,.1,0]},
+ {name:'امباپه',num:'۱۰',color:'#64748b',power:true,chance:[1,1,1,.1,0]},
+ {name:'هالند',num:'۹',color:'#38bdf8',power:true,chance:[1,1,1,.1,0]},
+ {name:'وینیسیوس',num:'۷',color:'#7c3aed',chance:[.35,0,0,0,0]}
+];
+
+NEW_STARS.forEach(p=>{
+ const i=STARS.push(p)-1;
+ const b=document.createElement('button');
+ b.textContent=`${p.name} ${p.num}`;
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+});
+
+const endBefore=end;
+end=function(kind){
+ const p=STARS[star];
+ if(mode<2&&p.chance){
+  const c=p.chance[lv];
+  if(c<1){
+   S.lucky=false; // در سطح سخت، شانس اضافه ندارند
+   if(kind==='goal'&&Math.random()>c){
+    kind='save';
+    S.k={x:S.ball.x,y:S.ball.y};
+   }
+  }
+ }
+ endBefore(kind);
+};
