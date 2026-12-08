@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Penalty Kings 4.1</title>
+<title>Penalty Kings 4.2</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -44,7 +44,7 @@ small{color:#c6d6e2;line-height:2}
 <body>
 
 <header>
-<h1>⚽ PENALTY KINGS 4.1</h1>
+<h1>⚽ PENALTY KINGS 4.2</h1>
 <small>THE ULTIMATE FOOTBALL CHALLENGE 👑</small>
 </header>
 
@@ -153,7 +153,6 @@ function startGame(){
  update();
  draw();
 
- // شروع خودکار شوت بات در حالت دروازه‌بانی
  if(mode==="keeper"){
   setTimeout(()=>{
    if(mode==="keeper"&&!finished&&shots===0&&!locked){
@@ -192,7 +191,6 @@ function drawField(){
  ctx.arc(300,300,65,0,Math.PI*2);
  ctx.stroke();
 
- // دروازه
  ctx.fillStyle="#ffffff16";
  ctx.fillRect(95,65,410,140);
 
@@ -205,7 +203,6 @@ function drawField(){
  ctx.lineTo(505,205);
  ctx.stroke();
 
- // تور
  ctx.strokeStyle="#ffffff50";
  ctx.lineWidth=1;
 
@@ -224,24 +221,155 @@ function drawField(){
  }
 }
 
+/* دروازه‌بان حرفه‌ای نسخه 4.2 */
 function drawKeeper(){
  const x=keeperX;
  const y=160;
+ const dive=keeperDive;
 
  ctx.save();
  ctx.translate(x,y);
 
- if(keeperDive!==0){
-  ctx.rotate(keeperDive*.35);
+ // زاویه بدن هنگام شیرجه
+ ctx.rotate(dive*.27);
+
+ // سایه زیر بدن
+ ctx.fillStyle="#001b28";
+ ctx.globalAlpha=.35;
+ ctx.beginPath();
+ ctx.ellipse(0,77,32,8,0,0,Math.PI*2);
+ ctx.fill();
+ ctx.globalAlpha=1;
+
+ // پاها و جوراب‌ها
+ ctx.lineCap="round";
+
+ function leg(x1,y1,x2,y2){
+  ctx.strokeStyle="#182b43";
+  ctx.lineWidth=17;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+
+  ctx.strokeStyle="#f2f2f2";
+  ctx.lineWidth=11;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+
+  ctx.strokeStyle="#1688e9";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1+12);
+  ctx.lineTo(x2,y2-8);
+  ctx.stroke();
  }
 
- // پاها
- ctx.fillStyle="#eeeeee";
- ctx.fillRect(-18,37,15,37);
- ctx.fillRect(4,37,15,37);
+ const legSpread=dive===0?0:dive*8;
 
- // بدن
- ctx.fillStyle="#0879df";
+ leg(-10,30,-15-legSpread,67);
+ leg(10,30,15-legSpread,67);
+
+ // کفش‌ها
+ function shoe(x,y,flip){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(flip*.12);
+
+  ctx.fillStyle="#101b2c";
+  ctx.beginPath();
+  ctx.roundRect(-12,-5,25,13,6);
+  ctx.fill();
+
+  ctx.fillStyle="#f3f3f3";
+  ctx.fillRect(-10,6,23,3);
+
+  ctx.strokeStyle="#d9e5ed";
+  ctx.lineWidth=1;
+  for(let i=0;i<3;i++){
+   ctx.beginPath();
+   ctx.moveTo(-5+i*5,-3);
+   ctx.lineTo(-2+i*5,2);
+   ctx.stroke();
+  }
+
+  ctx.restore();
+ }
+
+ shoe(-15-legSpread,69,dive);
+ shoe(15-legSpread,69,dive);
+
+ // دست‌ها: بازو و ساعد
+ function arm(side){
+  const reach=dive===0?0:(side===-1?-dive*12:dive*12);
+  const handX=side*48+reach;
+  const handY=-30+(side*dive*9);
+
+  // بازو
+  ctx.strokeStyle="#075db5";
+  ctx.lineWidth=17;
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(side*19,-8);
+  ctx.lineTo(side*34,-18);
+  ctx.lineTo(handX,handY);
+  ctx.stroke();
+
+  // خط روشن روی آستین
+  ctx.strokeStyle="#4cb4ff";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(side*27,-14);
+  ctx.lineTo(side*36,-20);
+  ctx.stroke();
+
+  // مچ دست
+  ctx.strokeStyle="#e9b88e";
+  ctx.lineWidth=8;
+  ctx.beginPath();
+  ctx.moveTo(handX-side*3,handY+5);
+  ctx.lineTo(handX,handY);
+  ctx.stroke();
+
+  // کف دستکش
+  ctx.fillStyle="#ffe34f";
+  ctx.strokeStyle="#b78a16";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.roundRect(handX-10,handY-9,20,19,7);
+  ctx.fill();
+  ctx.stroke();
+
+  // انگشت‌های دستکش
+  ctx.strokeStyle="#fff3a1";
+  ctx.lineWidth=4;
+  ctx.lineCap="round";
+
+  for(let i=0;i<4;i++){
+   const fx=handX-7+i*5;
+   ctx.beginPath();
+   ctx.moveTo(fx,handY-5);
+   ctx.lineTo(fx+side*2,handY-14-(i===1||i===2?3:0));
+   ctx.stroke();
+  }
+
+  // نوار مچ دستکش
+  ctx.fillStyle="#f4a900";
+  ctx.fillRect(handX-8,handY+5,16,4);
+ }
+
+ arm(-1);
+ arm(1);
+
+ // بدن و پیراهن
+ const shirt=ctx.createLinearGradient(-25,-20,25,40);
+ shirt.addColorStop(0,"#26a1ff");
+ shirt.addColorStop(.5,"#0879df");
+ shirt.addColorStop(1,"#064caa");
+
+ ctx.fillStyle=shirt;
  ctx.strokeStyle="white";
  ctx.lineWidth=3;
  ctx.beginPath();
@@ -249,34 +377,94 @@ function drawKeeper(){
  ctx.fill();
  ctx.stroke();
 
- // سر
+ // یقه لباس
+ ctx.strokeStyle="#d8efff";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.arc(0,-17,9,0,Math.PI);
+ ctx.stroke();
+
+ // خطوط روی لباس
+ ctx.strokeStyle="#73c5ff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-17,-8);
+ ctx.lineTo(-17,30);
+ ctx.moveTo(17,-8);
+ ctx.lineTo(17,30);
+ ctx.stroke();
+
+ // شماره یک روی پیراهن
+ ctx.fillStyle="white";
+ ctx.font="bold 17px Tahoma";
+ ctx.textAlign="center";
+ ctx.fillText("1",0,17);
+
+ // شورت ورزشی
+ ctx.fillStyle="#063e85";
+ ctx.beginPath();
+ ctx.roundRect(-22,30,44,15,5);
+ ctx.fill();
+
+ ctx.strokeStyle="#72bfff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(0,32);
+ ctx.lineTo(0,44);
+ ctx.stroke();
+
+ // گردن
+ ctx.fillStyle="#d99d73";
+ ctx.fillRect(-7,-28,14,13);
+
+ // گوش‌ها
  ctx.fillStyle="#e9b88e";
  ctx.beginPath();
- ctx.arc(0,-35,17,0,Math.PI*2);
+ ctx.arc(-17,-36,5,0,Math.PI*2);
+ ctx.arc(17,-36,5,0,Math.PI*2);
+ ctx.fill();
+
+ // سر
+ ctx.fillStyle="#e9b88e";
+ ctx.strokeStyle="#a66c4e";
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.arc(0,-39,17,0,Math.PI*2);
  ctx.fill();
  ctx.stroke();
 
- // دست چپ
- ctx.strokeStyle="#1688f5";
- ctx.lineWidth=13;
- ctx.lineCap="round";
+ // مو
+ ctx.fillStyle="#263044";
  ctx.beginPath();
- ctx.moveTo(-20,-8);
- ctx.lineTo(-42,-30-keeperDive*12);
- ctx.stroke();
-
- // دست راست
- ctx.beginPath();
- ctx.moveTo(20,-8);
- ctx.lineTo(42,-30+keeperDive*12);
- ctx.stroke();
-
- // دستکش
- ctx.fillStyle="#ffe34f";
- ctx.beginPath();
- ctx.arc(-42,-30-keeperDive*12,10,0,Math.PI*2);
- ctx.arc(42,-30+keeperDive*12,10,0,Math.PI*2);
+ ctx.arc(0,-45,16,Math.PI,Math.PI*2);
+ ctx.lineTo(15,-40);
+ ctx.quadraticCurveTo(0,-49,-15,-40);
+ ctx.closePath();
  ctx.fill();
+
+ // چشم‌ها
+ ctx.fillStyle="#172536";
+ ctx.beginPath();
+ ctx.arc(-6,-39,2,0,Math.PI*2);
+ ctx.arc(6,-39,2,0,Math.PI*2);
+ ctx.fill();
+
+ // ابروها
+ ctx.strokeStyle="#263044";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-10,-44);
+ ctx.lineTo(-3,-43);
+ ctx.moveTo(3,-43);
+ ctx.lineTo(10,-44);
+ ctx.stroke();
+
+ // لبخند کوچک
+ ctx.strokeStyle="#925b4c";
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.arc(0,-33,5,.15,Math.PI-.15);
+ ctx.stroke();
 
  ctx.restore();
 }
@@ -334,7 +522,6 @@ function draw(){
  drawWall();
  drawKeeper();
 
- // مسیر انگشتی ضربه آزاد
  if(mode==="free"&&path.length>1){
   ctx.strokeStyle="#ffe34f";
   ctx.lineWidth=5;
@@ -387,8 +574,6 @@ canvas.addEventListener("pointerdown",e=>{
 
  const p=pos(e);
 
- // دروازه‌بانی: حتی وقتی توپ در حال حرکت است
- // بازیکن می‌تواند دروازه‌بان را جابه‌جا کند.
  if(mode==="keeper"){
   dragging=true;
   keeperX=Math.max(110,Math.min(490,p.x));
@@ -461,8 +646,6 @@ function keeperReaction(targetX,targetY){
 
  if(l==="easy")return .35;
  if(l==="pro")return .65;
-
- // کابوس کمی آسان‌تر شد
  if(l==="nightmare")return .76;
 
  return 1;
@@ -498,7 +681,6 @@ function penaltyShot(dx,dy){
   }else if(l==="pro"){
    saved=distance<70&&Math.random()<.8;
   }else{
-   // کابوس: شانس گل بیشتر از قبل
    saved=distance<75&&Math.random()<.82;
   }
  }
@@ -531,7 +713,6 @@ function freeShot(){
  locked=true;
  shots++;
 
- // کاهش تعداد نقاط مسیر برای حرکت روان‌تر و سریع‌تر
  const points=simplifyPath(
   path.map(p=>({x:p.x,y:p.y})),
   16
@@ -565,7 +746,6 @@ function freeShot(){
   }
  }
 
- // برخورد با دیوار
  let wallHit=false;
 
  for(let p of points){
@@ -575,7 +755,6 @@ function freeShot(){
   }
  }
 
- // سرعت ضربه آزاد بیشتر شد
  animateBall(points,()=>{
   if(wallHit){
    finishShot(false,true,"wall");
@@ -620,7 +799,6 @@ function animateBall(points,callback,speed=.055){
  requestAnimationFrame(frame);
 }
 
-// شوت خودکار بات در حالت دروازه‌بانی
 function botShot(){
  if(mode!=="keeper"||finished||locked||shots>=total)return;
 
@@ -658,7 +836,6 @@ function botShot(){
   {x:300+(targetX-300)*.4,y:270},
   {x:targetX,y:targetY}
  ],()=>{
-  // موقع رسیدن توپ، جای فعلی دروازه‌بان بررسی می‌شود
   const distance=Math.abs(targetX-keeperX);
   const saved=distance<55;
 
@@ -739,7 +916,6 @@ function endRound(){
   locked=false;
   draw();
 
-  // شوت بعدی بات به‌صورت خودکار
   if(mode==="keeper"&&!finished&&shots<total){
    $("message").textContent="آماده شوت بعدی باش! ⚽";
 
