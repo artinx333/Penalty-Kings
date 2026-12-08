@@ -281,5 +281,7 @@ $('back').onclick=()=>{S=null;path=null;$('menu').style.display='flex';cheer(0,.
 function loop(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
 pick();requestAnimationFrame(loop);
 </script>
+ <script src="extra.js"></script>
+<script src="players.js"></script>
 </body>
 </html>
