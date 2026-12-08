@@ -39,8 +39,7 @@ end=function(kind){
  if(mode<2){
   if(p.magic&&(kind==='save'||kind==='wall'))kind='goal';
   // مسی با کات و رونالدو با ضربه‌ی محکم، گاهی دست دروازه‌بان را می‌شکنند
-  else if(kind==='save'&&S.lucky&&(p.power||(p.curve&&Math.abs(S.bend)>40)))kind='goal';
- }
+ else if(kind==='save'&&lv<4&&S.lucky&&(p.power||(p.curve&&Math.abs(S.bend)>40)))kind='goal';
  baseEnd(kind);
 };
 
