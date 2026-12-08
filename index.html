@@ -11,13 +11,15 @@ html,body{height:100%;margin:0}
 body{background:#0c1b3a;color:#fff;font-family:Vazirmatn,Tahoma,sans-serif;display:flex;justify-content:center;align-items:center}
 #box{position:relative;width:min(100%,60vh,440px);aspect-ratio:5/8}
 canvas{width:100%;height:100%;touch-action:none;display:block}
-#menu{position:absolute;inset:0;background:#0c1b3aee;display:flex;flex-direction:column;justify-content:safe center;gap:10px;padding:20px;overflow:auto}
-h1{margin:0;font-size:2.4rem;font-weight:900;color:#ffd23f;text-align:center}
-p{margin:0;text-align:center;line-height:1.8}
+#menu{position:absolute;inset:0;background:#0c1b3aee;display:flex;flex-direction:column;justify-content:safe center;gap:9px;padding:18px;overflow:auto}
+h1{margin:0;font-size:2.2rem;font-weight:900;color:#ffd23f;text-align:center}
+p{margin:0;text-align:center;line-height:1.7}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-button{flex:1 1 28%;font:900 1rem Vazirmatn,Tahoma,sans-serif;padding:11px 6px;border:2px solid #ffffff55;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
+button{flex:1 1 28%;font:900 1rem Vazirmatn,Tahoma,sans-serif;padding:9px 6px;border:2px solid #ffffff55;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
 button[aria-pressed=true],#go{background:#ffd23f;border-color:#ffd23f;color:#0c1b3a}
-#back{position:absolute;bottom:8px;left:8px;padding:5px 12px;background:#0008}
+#back,#snd{position:absolute;bottom:8px;padding:5px 12px;background:#0008}
+#back{left:8px}
+#snd{right:8px}
 </style>
 </head>
 <body>
@@ -28,49 +30,51 @@ button[aria-pressed=true],#go{background:#ffd23f;border-color:#ffd23f;color:#0c1
 <h1>شب پنالتی</h1>
 <p id="result">۵ ضربه داری. ضربه‌ی پنجم توپ طلایی است و دو امتیاز دارد.</p>
 <div class="row" id="modes"></div>
+<button id="cup">🏆 جام حذفی</button>
 <div class="row" id="levels"></div>
 <p id="help"></p>
 <p>رنگ لباس دروازه‌بان</p>
 <div class="row" id="kits"></div>
 <button id="go">شروع بازی</button>
 </div>
+<button id="snd">🔊</button>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const MODES=['شوت‌زن','کاشته‌زن','دروازه‌بان'];
-const HELP=['از روی توپ انگشتت را تا نقطه‌ی هدف بکش. مسیر قوسی = شوت کات‌دار.','مثل شوت‌زن، ولی دیوار دفاعی هست. آرام بکشی توپ بلندتر می‌رود؛ با کات دورش بزن.','هر جای دروازه را لمس کنی، همان‌جا شیرجه می‌زنی. توپ کات‌دار گولت می‌زند.'];
+const HELP=['از روی توپ انگشتت را تا نقطه‌ی هدف بکش. مسیر قوسی = شوت کات‌دار.','دیوار دفاعی داری. آرام بکشی توپ بلندتر می‌رود؛ با کات دورش بزن.','هر جای دروازه را لمس کنی، همان‌جا شیرجه می‌زنی.'];
 const COLORS=['#ff5a36','#ffd23f','#a855f7','#06b6d4','#ec4899','#111827','#f8fafc'];
-// read: احتمال خواندن شوت، speed/reach: دروازه‌بان، time: زمان شوت حریف، curve: کات حریف
 const LV=[
 {n:'مبتدی',read:.2,speed:170,reach:30,time:1.6,curve:0,hint:0},
 {n:'متوسط',read:.45,speed:270,reach:35,time:1.15,curve:30,hint:.35},
 {n:'حرفه‌ای',read:.7,speed:390,reach:40,time:.9,curve:60,hint:.65},
 {n:'کابوس',read:.93,speed:620,reach:47,time:.65,curve:100,hint:2},
 {n:'افسانه‌ای',read:1,speed:999,reach:60,time:.52,curve:130,hint:2}];
-let mode=0,lv=0,S=null,path=null,parts=[],shake=0,last=0,ac,crowd,kit=COLORS[0];
+let mode=0,lv=0,cup=false,muted=false,S=null,path=null,parts=[],shake=0,net=0,last=0,ac,crowd,kit=COLORS[0];
 try{kit=localStorage.getItem('kit')||kit}catch(e){}
 
 function pick(){
- [['modes',MODES,mode,i=>mode=i],['levels',LV.map(l=>l.n),lv,i=>lv=i]].forEach(([id,list,cur,set])=>{
+ [['modes',MODES,mode,i=>{mode=i;if(cup)lv=0}],['levels',LV.map(l=>l.n),lv,i=>{if(!cup)lv=i}]].forEach(([id,list,cur,set])=>{
   $(id).innerHTML='';
   list.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{set(i);pick()};$(id).append(b)})});
+ $('cup').setAttribute('aria-pressed',cup);
  $('help').textContent=HELP[mode];
  $('kits').innerHTML='';
  COLORS.forEach(c=>{
   const b=document.createElement('button');
-  b.style.cssText=`flex:1;height:36px;padding:0;background:${c};border:${c===kit?'4px solid #4ade80':'2px solid #fff5'}`;
+  b.style.cssText=`flex:1;height:32px;padding:0;background:${c};border:${c===kit?'4px solid #4ade80':'2px solid #fff5'}`;
   b.setAttribute('aria-label','رنگ '+c);
   b.onclick=()=>{kit=c;try{localStorage.setItem('kit',c)}catch(e){}pick()};
   $('kits').append(b);
  });
 }
 function beep(f,d=.15,type='square'){
+ if(muted)return;
  try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.08,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
 }
-// صدای هواداران
 function startCrowd(){
  try{
-  ac=ac||new AudioContext();ac.resume();
+  ac=ac||new AudioContext();muted?ac.suspend():ac.resume();
   if(crowd)return;
   const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=buf.getChannelData(0);
   let v=0;
@@ -91,44 +95,53 @@ function cheer(peak,sec,rest=.12){
  p.linearRampToValueAtTime(peak,t+.2);
  p.linearRampToValueAtTime(rest,t+sec);
 }
-// طبل تشویق
 setInterval(()=>{if(S&&S.phase==='wait')[0,250,500].forEach(ms=>setTimeout(()=>beep(90,.12,'triangle'),ms))},3000);
 
 const rnd=(a,b)=>a+Math.random()*(b-a),fa=n=>n.toLocaleString('fa-IR');
+const powerOf=ms=>Math.max(0,Math.min(1,(700-ms)/550));
 
 function newShot(){
  const x=mode===1?rnd(90,310):200;
+ net=0;
  Object.assign(S,{phase:'wait',t:0,timer:mode===2?rnd(.9,2):0,start:{x,y:540},ball:{x,y:540,r:17},k:{x:200,y:245},aim:null,msg:'',wallX:x+(200-x)*.45+(x<200?-18:18)});
 }
 function launch(tx,ty,bend,dur,lift){
  Object.assign(S,{phase:'fly',t:0,target:{x:tx,y:ty},bend,dur,lift});
  beep(110,.12,'triangle');
  if(mode<2){
-  const L=LV[lv],read=Math.random()<L.read;
+  const read=Math.random()<LV[lv].read;
   S.guess=read?{x:tx,y:ty}:{x:rnd(90,310),y:rnd(180,270)};
  }
 }
 const onTarget=p=>p.x>64&&p.x<336&&p.y>154&&p.y<295;
 function end(kind){
- const gold=S.n===4?2:1,goal=kind==='goal';
- const good=mode===2?!goal:goal;
- if(good)S.score+=gold;
+ const goal=kind==='goal',good=mode===2?!goal:goal;
+ if(good)S.score+=S.n===4?2:1;
  S.log.push(good);
  S.msg={goal:'گُــل!',save:'مهار شد!',post:'تیرک!',out:'بیرون!',wall:'خورد به دیوار!'}[kind];
  S.phase='done';S.timer=1.6;shake=kind==='post'||goal?.35:.1;
+ if(goal)net=1;
  beep(good?660:150,.4,good?'square':'sawtooth');
  cheer(good?.9:.3,good?2.5:1.2);
  if(good){beep(880,.5);for(let i=0;i<90;i++)parts.push({x:S.ball.x,y:S.ball.y,vx:rnd(-180,180),vy:rnd(-300,60),c:`hsl(${rnd(0,360)},90%,60%)`,life:rnd(.6,1.5)})}
 }
 function finish(){
- let best=0;const key=`pen-${mode}-${lv}`;
- try{best=+localStorage.getItem(key)||0;localStorage.setItem(key,Math.max(best,S.score))}catch(e){}
- $('result').textContent=`${S.score>=4?'قهرمان شدی! 🏆':S.score>=2?'بد نبود! 👏':'دوباره تلاش کن 💪'} امتیاز: ${fa(S.score)} از ۶، رکورد: ${fa(Math.max(best,S.score))}`;
+ let best=0;const key=`pen-${mode}-${lv}`,score=S.score;
+ try{best=+localStorage.getItem(key)||0;localStorage.setItem(key,Math.max(best,score))}catch(e){}
+ let msg=score>=3?'بردی! 👏':'باختی، دوباره تلاش کن 💪';
+ if(cup){
+  const final=mode===2?4:3; // به افسانه‌ای نمی‌شود گل زد
+  if(score<3){msg='از جام حذف شدی 💔';lv=0}
+  else if(lv===final){msg='🏆 قهرمان جام شدی! 🏆';lv=0}
+  else{lv++;msg=`صعود کردی! مرحله‌ی بعد: ${LV[lv].n}`}
+ }
+ $('result').textContent=`${msg} امتیاز: ${fa(score)} از ۶، رکورد: ${fa(Math.max(best,score))}`;
+ $('go').textContent=cup?'ادامه‌ی جام':'شروع بازی';
  $('menu').style.display='flex';S=null;
- cheer(.4,2,0);
+ pick();cheer(.4,2,0);
 }
 function update(dt){
- shake=Math.max(0,shake-dt);
+ shake=Math.max(0,shake-dt);net=Math.max(0,net-dt*.7);
  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.life-=dt});
  parts=parts.filter(p=>p.life>0);
  if(!S)return;
@@ -146,7 +159,7 @@ function update(dt){
   const t=S.t,a=S.start,b=S.target,s=Math.sin(Math.PI*t);
   S.ball={x:a.x+(b.x-a.x)*t+S.bend*s,y:a.y+(b.y-a.y)*t-S.lift*s,r:17-8*t};
   if(mode===1&&before<.45&&t>=.45&&Math.abs(S.ball.x-S.wallX)<48&&S.ball.y>325&&S.ball.y<400)return end('wall');
-  if(mode<2&&lv===4&&onTarget(b)){ // افسانه‌ای: همیشه می‌رسد
+  if(mode<2&&lv===4&&onTarget(b)){
    const q=Math.min(1,dt/Math.max(dt,(1-before)*S.dur*.7));
    S.k.x+=(b.x-S.k.x)*q;S.k.y+=(b.y-S.k.y)*q;
   }else{
@@ -174,7 +187,6 @@ function man(x,y,shirt){
  dot(-26,4,6,'#fff');dot(26,4,6,'#fff');dot(0,-30,10,'#e8b48a');
  g.restore();
 }
-// دروازه‌بان با جزئیات
 function keeper(x,y,tilt,up){
  const trim=kit==='#f8fafc'?'#111827':'#fff',h=up?-36:2;
  g.save();g.translate(x,y);g.rotate(tilt);
@@ -208,7 +220,12 @@ function draw(now){
  for(const x of[35,365]){dot(x,45,30,'#fff2');dot(x,45,9,'#fff')}
  for(let i=0;i<9;i++){g.fillStyle=i%2?'#1f8a4c':'#26a05a';g.fillRect(-20,210+i*50,440,50)}
  g.strokeStyle='#fff9';g.lineWidth=3;g.strokeRect(25,297,350,160);dot(200,540,4,'#fff');
- for(let x=60;x<=340;x+=20)line(x,150,x,297,'#fff3',1);
+ // تور لرزان
+ g.strokeStyle='#fff4';g.lineWidth=1;
+ for(let x=60;x<=340;x+=20){
+  const wave=net&&S?Math.sin(now/35)*28*net*Math.max(0,1-Math.abs(x-S.ball.x)/100):0;
+  g.beginPath();g.moveTo(x,150);g.quadraticCurveTo(x+wave,S?S.ball.y:220,x,297);g.stroke();
+ }
  for(let y=150;y<=297;y+=18)line(60,y,340,y,'#fff3',1);
  line(60,150,60,297,'#fff',7);line(340,150,340,297,'#fff',7);line(60,150,340,150,'#fff',7);
  if(S){
@@ -219,11 +236,18 @@ function draw(now){
    man(S.start.x-30,525,'#ef4444');
    if(S.phase==='fly'&&S.t>LV[lv].hint){g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(S.target.x,S.target.y,22,0,7);g.stroke()}
   }
-  const b=S.ball,gold=S.n===4;
-  dot(b.x,b.y,b.r,gold?'#ffd23f':'#fff');dot(b.x,b.y,b.r*.35,'#111');
+  const b=S.ball;
+  dot(b.x,b.y,b.r,S.n===4?'#ffd23f':'#fff');dot(b.x,b.y,b.r*.35,'#111');
   for(let i=0;i<5;i++)dot(b.x+Math.cos(i*1.256+S.t*12)*b.r*.75,b.y+Math.sin(i*1.256+S.t*12)*b.r*.75,b.r*.16,'#111');
-  if(path)path.forEach((p,i)=>i&&line(path[i-1].x,path[i-1].y,p.x,p.y,'#ffd23faa',4));
-  text(`${MODES[mode]} | ${LV[lv].n}`,200,28,18);
+  if(path){
+   path.forEach((p,i)=>i&&line(path[i-1].x,path[i-1].y,p.x,p.y,'#ffd23faa',4));
+   // نوار قدرت
+   const pw=powerOf(performance.now()-path[0].t);
+   line(380,560,380,420,'#0008',14);
+   line(380,560,380,560-140*Math.max(.02,pw),pw>.85?'#ef4444':'#4ade80',10);
+   text('قدرت',370,590,14);
+  }
+  text(`${cup?'🏆 ':''}${MODES[mode]} | ${LV[lv].n}`,200,28,18);
   text(`امتیاز ${fa(S.score)}`,200,58,24,'#ffd23f');
   for(let i=0;i<5;i++)dot(260-i*30,85,9,S.log[i]===undefined?(i===4?'#ffd23f66':'#fff4'):S.log[i]?'#4ade80':'#ef4444');
   if(S.msg)text(S.msg,200,360,52,'#ffd23f');
@@ -247,10 +271,11 @@ cv.onpointerup=e=>{
  if(a.y-b.y<150)return;
  let bend=0;
  pts.forEach(p=>{const q=(a.y-p.y)/(a.y-b.y);if(q>0&&q<1){const d=p.x-(a.x+(b.x-a.x)*q);if(Math.abs(d)>Math.abs(bend))bend=d}});
- const power=Math.max(0,Math.min(1,(700-(b.t-pts[0].t))/550));
- const err=power>.85?18:3;
+ const power=powerOf(b.t-pts[0].t),err=power>.85?18:3;
  launch(b.x+rnd(-err,err),b.y+rnd(-err,err),Math.max(-130,Math.min(130,bend)),1.1-power*.55,mode===1?105-power*55:20);
 };
+$('cup').onclick=()=>{cup=!cup;lv=0;$('go').textContent='شروع بازی';pick()};
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊';if(ac)muted?ac.suspend():ac.resume()};
 $('go').onclick=()=>{S={n:0,score:0,log:[]};parts=[];newShot();$('menu').style.display='none';startCrowd();cheer(.35,2)};
 $('back').onclick=()=>{S=null;path=null;$('menu').style.display='flex';cheer(0,.3,0)};
 function loop(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
