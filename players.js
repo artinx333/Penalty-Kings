@@ -31,15 +31,20 @@ launch=function(tx,ty,bend,dur,lift){
   S.lucky=Math.random()<.6;
  }
  baseLaunch(tx,ty,bend,dur,lift);
-};
+}; 
 
 const baseEnd=end;
 end=function(kind){
  const p=STARS[star];
  if(mode<2){
-  if(p.magic&&(kind==='save'||kind==='wall'))kind='goal';
-  // مسی با کات و رونالدو با ضربه‌ی محکم، گاهی دست دروازه‌بان را می‌شکنند
- else if(kind==='save'&&lv<4&&S.lucky&&(p.power||(p.curve&&Math.abs(S.bend)>40)))kind='goal';
+  if(p.magic){
+   if(kind==='save'||kind==='wall')kind='goal';
+  }else if(lv===4){
+   if(kind==='goal')kind='save';
+  }else if(kind==='save'&&S.lucky&&(p.power||(p.curve&&Math.abs(S.bend)>40))){
+   kind='goal';
+  }
+ }
  baseEnd(kind);
 };
 
