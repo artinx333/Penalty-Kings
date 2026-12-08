@@ -3,1241 +3,619 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#071522">
-<title>Penalty Kings 4.2</title>
-
+<title>Penalty Kings 5.0</title>
 <style>
+:root{
+ --gold:#ffd34e;--gold2:#ffbd28;--navy:#071522;--panel:#12334a;
+ --panel2:#092538;--mint:#35e0b0;--muted:#c5d6e2;
+}
 *{box-sizing:border-box}
-
+html{min-height:100%;background:var(--navy)}
 body{
- margin:0;
- background:
- radial-gradient(ellipse at top,#163c56 0%,#071522 65%);
- color:white;
- font-family:Tahoma,Arial;
- text-align:center;
- min-height:100vh;
+ margin:0;min-height:100vh;color:#fff;text-align:center;
+ font-family:Tahoma,Arial,sans-serif;
+ background:radial-gradient(ellipse at 50% -10%,#1d4b68 0%,#0b2233 42%,#06131e 100%);
 }
-
 header{
- padding:22px 12px;
+ padding:20px 12px 16px;
  background:linear-gradient(135deg,#102b40,#17445e);
- border-bottom:2px solid #ffc83d;
- box-shadow:0 5px 25px #0005;
+ border-bottom:2px solid var(--gold);
+ box-shadow:0 6px 25px #0005;
 }
-
-h1{
- margin:0;
- color:#ffd34e;
- font-size:26px;
- text-shadow:0 0 15px #ffc83d55;
-}
-
-main{
- max-width:680px;
- margin:auto;
- padding:12px;
-}
-
+h1{margin:0;color:var(--gold);font-size:clamp(21px,5vw,29px);text-shadow:0 0 16px #ffc83d55}
+header small{display:block;margin-top:5px;color:#d4e4ed;letter-spacing:1px}
+main{width:min(720px,100%);margin:auto;padding:12px 13px 28px}
 .panel{
- background:linear-gradient(145deg,#163c55,#102b40);
- border:1px solid #315b73;
- border-radius:18px;
- padding:15px;
- margin:14px 0;
- box-shadow:0 7px 22px #0003;
+ background:linear-gradient(145deg,#173e58,#102b40);
+ border:1px solid #315b73;border-radius:20px;
+ padding:15px;margin:13px 0;box-shadow:0 8px 24px #0003;
 }
-
-button,select{
- padding:13px;
- border:0;
- border-radius:11px;
- font-size:14px;
- margin:4px;
-}
-
+.panel-title{font-weight:bold;font-size:16px}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}
+button,select{font:inherit;border:0;border-radius:12px;padding:12px 14px;margin:3px}
 button{
- background:linear-gradient(135deg,#ffdc65,#ffc02f);
- color:#182638;
- font-weight:bold;
- cursor:pointer;
- transition:transform .15s,filter .15s;
+ color:#182638;font-weight:bold;cursor:pointer;
+ background:linear-gradient(135deg,#ffe078,#ffbd2d);
+ box-shadow:0 4px 0 #b98216;transition:transform .12s,filter .12s;
+ touch-action:manipulation;
 }
-
-button:active{
- transform:scale(.96);
- filter:brightness(.9);
-}
-
-button.active{
- background:linear-gradient(135deg,#42edbd,#16bd91);
-}
-
-select{
- background:#fff;
- color:#102b40;
-}
-
-.modes{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
-}
-
-.stats{
- display:flex;
- gap:8px;
-}
-
-.stat{
- background:#092538;
- padding:12px 6px;
- border-radius:12px;
- flex:1;
- border:1px solid #23475c;
-}
-
-.stat b{
- display:inline-block;
- font-size:24px;
- color:#ffd34e;
- margin-top:5px;
-}
-
+button:active{transform:translateY(2px) scale(.98);box-shadow:0 2px 0 #b98216}
+button:disabled{opacity:.5;filter:grayscale(.4)}
+button.active{background:linear-gradient(135deg,#54f0c4,#18c596);box-shadow:0 4px 0 #087e64}
+select{background:#fff;color:#102b40;max-width:100%;outline:2px solid #ffffff22}
+.settings-row{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#082638;border:1px solid #244c63;border-radius:15px;padding:12px 5px;color:#d9e7ef}
+.stat b{display:block;color:var(--gold);font-size:25px;margin-top:5px}
+.progress{height:8px;background:#061b29;border-radius:20px;overflow:hidden;margin-top:12px}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,#23d4a0,#ffda55);transition:width .25s}
+.game-wrap{position:relative;margin:14px 0 8px}
 canvas{
- width:100%;
- display:block;
- border:4px solid white;
- border-radius:14px;
- background:#167b43;
- touch-action:none;
- box-shadow:0 8px 30px #0005;
+ width:100%;height:auto;display:block;aspect-ratio:10/7;
+ border:4px solid #f7fbff;border-radius:17px;background:#147b43;
+ box-shadow:0 10px 30px #0006;touch-action:none;
 }
-
-#message{
- font-size:18px;
- font-weight:bold;
- color:#ffd34e;
- min-height:30px;
- text-shadow:0 0 12px #ffd34e33;
-}
-
-small{
- color:#c6d6e2;
- line-height:2;
-}
-
-#result{
- color:#ffd34e;
- font-weight:bold;
-}
-
-hr{
- border-color:#28516a;
-}
-
-@media(max-width:420px){
- h1{font-size:22px}
- button,select{font-size:13px;padding:11px}
- .stat{font-size:13px}
+#message{min-height:34px;margin:12px 0 5px;color:var(--gold);font-size:18px;font-weight:bold;text-shadow:0 0 12px #ffd34e33}
+#instruction{color:var(--muted);line-height:1.9;margin:6px 4px 10px}
+#result{color:var(--gold);font-weight:bold;line-height:1.9;min-height:28px}
+#record{color:#b9d1df;font-size:13px;margin-top:7px}
+.action-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.secondary{background:linear-gradient(135deg,#b8d7e8,#79b4d2);box-shadow:0 4px 0 #477d9a}
+.hint{font-size:12px;color:#bed0dc;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#071c2b;border:1px solid #3b718e;border-radius:12px;padding:10px 16px;z-index:5;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:430px){
+ main{padding:9px}
+ .panel{padding:12px}
+ button,select{font-size:13px;padding:11px 12px}
+ .stat{font-size:12px}
+ .stat b{font-size:23px}
+ #message{font-size:16px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-<h1>⚽ PENALTY KINGS 4.2</h1>
-<small>THE ULTIMATE FOOTBALL CHALLENGE 👑</small>
+ <h1>⚽ PENALTY KINGS 5.0</h1>
+ <small>THE ULTIMATE FOOTBALL CHALLENGE 👑</small>
 </header>
 
 <main>
+ <section class="panel">
+  <div class="panel-title">🎮 انتخاب حالت بازی</div>
+  <div class="modes">
+   <button id="penBtn" class="active" type="button">⚽ پنالتی</button>
+   <button id="keepBtn" type="button">🧤 دروازه‌بانی</button>
+   <button id="freeBtn" type="button">🎯 ضربه آزاد</button>
+  </div>
+  <hr style="border-color:#315b73">
+  <div class="panel-title">🧤 سطح دروازه‌بان</div>
+  <div class="settings-row">
+   <select id="level" aria-label="سطح دروازه‌بان">
+    <option value="easy">معمولی 🟢</option>
+    <option value="pro">حرفه‌ای 🔵</option>
+    <option value="nightmare" selected>کابوس ☠️</option>
+    <option value="legend">افسانه‌ای 👑</option>
+   </select>
+   <button id="startBtn" type="button">شروع بازی ▶️</button>
+  </div>
+ </section>
 
-<div class="panel">
-<b>🎮 انتخاب حالت بازی</b>
+ <section class="panel">
+  <div class="stats">
+   <div class="stat">امتیاز تو<b id="score">0</b></div>
+   <div class="stat">شوت‌ها<b id="shots">0</b></div>
+   <div class="stat">باقی‌مانده<b id="left">5</b></div>
+  </div>
+  <div class="progress"><div id="progressFill"></div></div>
+ </section>
 
-<div class="modes">
-<button class="active" id="penBtn" onclick="setMode('penalty')">⚽ پنالتی</button>
-<button id="keepBtn" onclick="setMode('keeper')">🧤 دروازه‌بانی</button>
-<button id="freeBtn" onclick="setMode('free')">🎯 ضربه آزاد</button>
-</div>
+ <div class="game-wrap">
+  <canvas id="game" width="600" height="420" aria-label="زمین بازی فوتبال"></canvas>
+ </div>
+ <p id="instruction">از توپ به سمت دروازه بکش و رها کن!</p>
+ <div id="message">آماده‌ای؟ ⚽</div>
+ <div class="action-row">
+  <button id="restartBtn" type="button">🔄 شروع دوباره</button>
+  <button id="soundBtn" class="secondary" type="button">🔊 صدا: روشن</button>
+ </div>
 
-<hr>
-
-<b>🧤 سطح دروازه‌بان</b><br>
-
-<select id="level">
-<option value="easy">معمولی 🟢</option>
-<option value="pro">حرفه‌ای 🔵</option>
-<option value="nightmare">کابوس ☠️</option>
-<option value="legend">افسانه‌ای 👑</option>
-</select>
-
-<button onclick="startGame()">شروع بازی</button>
-</div>
-
-<div class="panel stats">
-<div class="stat">امتیاز تو<br><b id="score">0</b></div>
-<div class="stat">شوت‌ها<br><b id="shots">0</b></div>
-<div class="stat">باقی‌مانده<br><b id="left">5</b></div>
-</div>
-
-<canvas id="game" width="600" height="420"></canvas>
-
-<p><small id="instruction">از روی توپ به سمت دروازه بکش و رها کن!</small></p>
-
-<div id="message">آماده‌ای؟ ⚽</div>
-
-<button onclick="startGame()">🔄 شروع دوباره</button>
-
-<div class="panel">
-<b>🏆 نتیجه مسابقه</b>
-<p id="result">هنوز بازی شروع نشده</p>
-</div>
-
+ <section class="panel">
+  <div class="panel-title">🏆 نتیجه مسابقه</div>
+  <p id="result">هنوز بازی شروع نشده</p>
+  <div id="record">رکورد این نشست: ۰</div>
+ </section>
+ <p class="hint">راهنما: پنالتی = از توپ به سمت دروازه بکش | دروازه‌بانی = هنگام شوت بات، انگشتت را چپ و راست ببر | کاشته = مسیر خمیده تا داخل دروازه رسم کن</p>
 </main>
+<div id="toast"></div>
 
 <script>
 "use strict";
 
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const $=id=>document.getElementById(id);
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+const W = 600, H = 420, TOTAL_SHOTS = 5;
 
-const total=5;
+const state = {
+ mode:"penalty",
+ score:0,
+ shots:0,
+ locked:false,
+ finished:false,
+ dragging:false,
+ pointerId:null,
+ startPoint:null,
+ path:[],
+ ball:{x:300,y:365},
+ keeperX:300,
+ keeperDive:0,
+ keeperLean:0,
+ particles:[],
+ trail:[],
+ animationId:0,
+ timers:new Set(),
+ token:0,
+ sound:true,
+ sessionRecord:0,
+ lastShotSaved:false,
+ toastTimer:0
+};
 
-let mode="penalty";
-let score=0,shots=0;
+const COLORS = {
+ gold:"#ffd34e",white:"#fff",green:"#167b43",
+ dark:"#092538",blue:"#0879df"
+};
 
-let locked=false;
-let finished=false;
-let dragging=false;
+function getLevel(){ return $("level").value; }
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+function rand(min,max){ return min + Math.random()*(max-min); }
 
-let start=null;
-let path=[];
-
-let ball={x:300,y:365};
-let keeperX=300;
-let keeperDive=0;
-
-let wallCount=4;
-let particles=[];
-let botTarget=null;
-
-let animationId=null;
-let gameToken=0;
-let timers=[];
-
-function level(){
- return $("level").value;
-}
-
-/* مدیریت زمان‌بندی‌ها و جلوگیری از تداخل بازی‌ها */
-
-function later(callback,delay){
- const token=gameToken;
-
+function later(fn,ms){
+ const token=state.token;
  const id=setTimeout(()=>{
-  timers=timers.filter(t=>t!==id);
-
-  if(token===gameToken){
-   callback();
-  }
- },delay);
-
- timers.push(id);
+  state.timers.delete(id);
+  if(token===state.token) fn();
+ },ms);
+ state.timers.add(id);
  return id;
 }
 
-function resetAsync(){
- gameToken++;
-
- if(animationId!==null){
-  cancelAnimationFrame(animationId);
-  animationId=null;
+function cancelAllAsync(){
+ state.token++;
+ if(state.animationId){
+  cancelAnimationFrame(state.animationId);
+  state.animationId=0;
  }
-
- timers.forEach(clearTimeout);
- timers=[];
-
- dragging=false;
+ for(const id of state.timers) clearTimeout(id);
+ state.timers.clear();
 }
 
-/* تغییر حالت بازی */
+function showToast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(state.toastTimer);
+ state.toastTimer=setTimeout(()=>el.classList.remove("show"),1700);
+}
 
-function setMode(m){
- if(locked)return;
+function setMessage(message){ $("message").textContent=message; }
 
- mode=m;
+function updateUI(){
+ $("score").textContent=state.score;
+ $("shots").textContent=state.shots;
+ $("left").textContent=Math.max(0,TOTAL_SHOTS-state.shots);
+ $("progressFill").style.width=(state.shots/TOTAL_SHOTS*100)+"%";
+ $("record").textContent="رکورد این نشست: "+state.sessionRecord;
+}
 
- $("penBtn").classList.toggle("active",m==="penalty");
- $("keepBtn").classList.toggle("active",m==="keeper");
- $("freeBtn").classList.toggle("active",m==="free");
+function setMode(mode){
+ if(state.locked) return;
+ state.mode=mode;
+ $("penBtn").classList.toggle("active",mode==="penalty");
+ $("keepBtn").classList.toggle("active",mode==="keeper");
+ $("freeBtn").classList.toggle("active",mode==="free");
 
  const instructions={
-  penalty:"از روی توپ به سمت دروازه بکش و رها کن!",
-  keeper:"بات شوت می‌زند؛ هنگام شوت با انگشت به چپ و راست حرکت کن!",
-  free:"از توپ تا داخل دروازه یک مسیر منحنی رسم کن!"
+  penalty:"از روی توپ به سمت دروازه بکش و رها کن. هرچه دقیق‌تر نشانه بگیری، شانس گل بیشتر است!",
+  keeper:"بات شوت می‌زند؛ در لحظه مناسب انگشتت را روی زمین به چپ و راست بکش تا توپ را مهار کنی!",
+  free:"از نزدیکی توپ مسیر خمیده رسم کن و در پایان مسیر، توپ را به داخل دروازه هدایت کن!"
  };
-
- $("instruction").textContent=instructions[m];
-
+ $("instruction").textContent=instructions[mode];
  startGame();
 }
 
 function startGame(){
- resetAsync();
-
- score=0;
- shots=0;
- locked=false;
- finished=false;
- dragging=false;
-
- path=[];
- keeperX=300;
- keeperDive=0;
- particles=[];
-
- ball={x:300,y:365};
- botTarget=null;
-
- $("message").textContent=
-  mode==="keeper"
-  ?"آماده باش! بات به‌زودی شوت می‌زند! 🧤"
-  :"بزن بریم! 🔥";
-
+ cancelAllAsync();
+ state.score=0;
+ state.shots=0;
+ state.locked=false;
+ state.finished=false;
+ state.dragging=false;
+ state.pointerId=null;
+ state.startPoint=null;
+ state.path=[];
+ state.ball={x:300,y:365};
+ state.keeperX=300;
+ state.keeperDive=0;
+ state.keeperLean=0;
+ state.particles=[];
+ state.trail=[];
+ state.lastShotSaved=false;
  $("result").textContent="مسابقه در جریان است";
-
- update();
+ $("restartBtn").textContent="🔄 شروع دوباره";
+ setMessage(state.mode==="keeper"?"آماده باش! بات به‌زودی شوت می‌زند 🧤":"بزن بریم! بهترین شوتت رو بزن 🔥");
+ updateUI();
  draw();
 
- if(mode==="keeper"){
+ if(state.mode==="keeper"){
   later(()=>{
-   if(mode==="keeper"&&!finished&&shots===0&&!locked){
-    botShot();
-   }
-  },700);
+   if(state.mode==="keeper"&&!state.finished&&!state.locked) botShot();
+  },650);
  }
 }
 
-function update(){
- $("score").textContent=score;
- $("shots").textContent=shots;
- $("left").textContent=total-shots;
+function levelSettings(){
+ const level=getLevel();
+ const settings={
+  easy:{reaction:.28,saveRadius:34,saveChance:.48,botAccuracy:.48,botSpeed:.034},
+  pro:{reaction:.52,saveRadius:47,saveChance:.64,botAccuracy:.66,botSpeed:.041},
+  nightmare:{reaction:.66,saveRadius:53,saveChance:.70,botAccuracy:.78,botSpeed:.047},
+  legend:{reaction:1,saveRadius:65,saveChance:1,botAccuracy:.91,botSpeed:.052}
+ };
+ return settings[level]||settings.nightmare;
 }
 
-/* زمین بازی */
+/* ---------------------- رسم زمین ---------------------- */
 
 function drawField(){
- const g=ctx.createLinearGradient(0,0,0,420);
+ const bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,"#263e56");
+ bg.addColorStop(.34,"#263e56");
+ bg.addColorStop(.35,"#167b43");
+ bg.addColorStop(1,"#105d35");
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,W,H);
 
- g.addColorStop(0,"#263e56");
- g.addColorStop(.34,"#263e56");
- g.addColorStop(.35,"#167b43");
- g.addColorStop(1,"#116b39");
-
- ctx.fillStyle=g;
- ctx.fillRect(0,0,600,420);
-
- ctx.fillStyle="#40536a";
-
- for(let i=0;i<600;i+=24){
-  ctx.fillRect(i,0,12,135);
+ for(let x=0;x<W;x+=24){
+  ctx.fillStyle=(x/24)%2?"#40536a":"#344c63";
+  ctx.fillRect(x,0,12,135);
  }
+
+ ctx.fillStyle="#fff5c9";
+ ctx.globalAlpha=.12;
+ ctx.beginPath();ctx.arc(70,30,65,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(530,30,65,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
 
  ctx.strokeStyle="#ffffff55";
  ctx.lineWidth=2;
-
  ctx.strokeRect(70,190,460,230);
  ctx.strokeRect(170,190,260,110);
+ ctx.beginPath();ctx.arc(300,300,65,0,Math.PI*2);ctx.stroke();
 
- ctx.beginPath();
- ctx.arc(300,300,65,0,Math.PI*2);
- ctx.stroke();
-
- // دروازه
-
- ctx.fillStyle="#ffffff16";
+ ctx.fillStyle="#ffffff18";
  ctx.fillRect(95,65,410,140);
-
- ctx.strokeStyle="white";
+ ctx.strokeStyle="#fff";
  ctx.lineWidth=9;
-
  ctx.beginPath();
- ctx.moveTo(95,205);
- ctx.lineTo(95,65);
- ctx.lineTo(505,65);
- ctx.lineTo(505,205);
+ ctx.moveTo(95,205);ctx.lineTo(95,65);
+ ctx.lineTo(505,65);ctx.lineTo(505,205);
  ctx.stroke();
-
- // تور دروازه
-
- ctx.strokeStyle="#ffffff50";
- ctx.lineWidth=1;
-
- for(let x=105;x<505;x+=25){
-  ctx.beginPath();
-  ctx.moveTo(x,70);
-  ctx.lineTo(x,205);
-  ctx.stroke();
- }
-
- for(let y=80;y<205;y+=20){
-  ctx.beginPath();
-  ctx.moveTo(100,y);
-  ctx.lineTo(500,y);
-  ctx.stroke();
- }
-}
-
-/* دروازه‌بان */
-
-function drawKeeper(){
- const x=keeperX;
- const y=160;
- const dive=keeperDive;
 
  ctx.save();
- ctx.translate(x,y);
- ctx.rotate(dive*.27);
-
- // سایه
-
- ctx.fillStyle="#001b28";
- ctx.globalAlpha=.35;
-
- ctx.beginPath();
- ctx.ellipse(0,77,32,8,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.globalAlpha=1;
-
- // پاها
-
- ctx.lineCap="round";
-
- function leg(x1,y1,x2,y2){
-  ctx.strokeStyle="#182b43";
-  ctx.lineWidth=17;
-  ctx.beginPath();
-  ctx.moveTo(x1,y1);
-  ctx.lineTo(x2,y2);
-  ctx.stroke();
-
-  ctx.strokeStyle="#f2f2f2";
-  ctx.lineWidth=11;
-  ctx.beginPath();
-  ctx.moveTo(x1,y1);
-  ctx.lineTo(x2,y2);
-  ctx.stroke();
-
-  ctx.strokeStyle="#1688e9";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(x1,y1+12);
-  ctx.lineTo(x2,y2-8);
-  ctx.stroke();
+ ctx.beginPath();ctx.rect(95,65,410,140);ctx.clip();
+ ctx.strokeStyle="#ffffff55";ctx.lineWidth=1;
+ for(let x=105;x<505;x+=25){
+  ctx.beginPath();ctx.moveTo(x,68);ctx.lineTo(x,205);ctx.stroke();
  }
-
- const legSpread=dive===0?0:dive*8;
-
- leg(-10,30,-15-legSpread,67);
- leg(10,30,15-legSpread,67);
-
- // کفش‌ها
-
- function shoe(x,y,flip){
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(flip*.12);
-
-  ctx.fillStyle="#101b2c";
-  ctx.beginPath();
-  ctx.roundRect(-12,-5,25,13,6);
-  ctx.fill();
-
-  ctx.fillStyle="#f3f3f3";
-  ctx.fillRect(-10,6,23,3);
-
-  ctx.strokeStyle="#d9e5ed";
-  ctx.lineWidth=1;
-
-  for(let i=0;i<3;i++){
-   ctx.beginPath();
-   ctx.moveTo(-5+i*5,-3);
-   ctx.lineTo(-2+i*5,2);
-   ctx.stroke();
-  }
-
-  ctx.restore();
+ for(let y=78;y<205;y+=20){
+  ctx.beginPath();ctx.moveTo(95,y);ctx.lineTo(505,y);ctx.stroke();
  }
-
- shoe(-15-legSpread,69,dive);
- shoe(15-legSpread,69,dive);
-
- // دست‌ها
-
- function arm(side){
-  const reach=dive===0?0:
-   (side===-1?-dive*12:dive*12);
-
-  const handX=side*48+reach;
-  const handY=-30+(side*dive*9);
-
-  // بازو
-
-  ctx.strokeStyle="#075db5";
-  ctx.lineWidth=17;
-  ctx.lineCap="round";
-
-  ctx.beginPath();
-  ctx.moveTo(side*19,-8);
-  ctx.lineTo(side*34,-18);
-  ctx.lineTo(handX,handY);
-  ctx.stroke();
-
-  // خط روشن آستین
-
-  ctx.strokeStyle="#4cb4ff";
-  ctx.lineWidth=3;
-
-  ctx.beginPath();
-  ctx.moveTo(side*27,-14);
-  ctx.lineTo(side*36,-20);
-  ctx.stroke();
-
-  // مچ دست
-
-  ctx.strokeStyle="#e9b88e";
-  ctx.lineWidth=8;
-
-  ctx.beginPath();
-  ctx.moveTo(handX-side*3,handY+5);
-  ctx.lineTo(handX,handY);
-  ctx.stroke();
-
-  // دستکش
-
-  ctx.fillStyle="#ffe34f";
-  ctx.strokeStyle="#b78a16";
-  ctx.lineWidth=2;
-
-  ctx.beginPath();
-  ctx.roundRect(handX-10,handY-9,20,19,7);
-  ctx.fill();
-  ctx.stroke();
-
-  // انگشت‌ها
-
-  ctx.strokeStyle="#fff3a1";
-  ctx.lineWidth=4;
-  ctx.lineCap="round";
-
-  for(let i=0;i<4;i++){
-   const fx=handX-7+i*5;
-
-   ctx.beginPath();
-   ctx.moveTo(fx,handY-5);
-   ctx.lineTo(
-    fx+side*2,
-    handY-14-(i===1||i===2?3:0)
-   );
-   ctx.stroke();
-  }
-
-  // نوار مچ
-
-  ctx.fillStyle="#f4a900";
-  ctx.fillRect(handX-8,handY+5,16,4);
- }
-
- arm(-1);
- arm(1);
-
- // لباس
-
- const shirt=ctx.createLinearGradient(-25,-20,25,40);
-
- shirt.addColorStop(0,"#26a1ff");
- shirt.addColorStop(.5,"#0879df");
- shirt.addColorStop(1,"#064caa");
-
- ctx.fillStyle=shirt;
- ctx.strokeStyle="white";
- ctx.lineWidth=3;
-
- ctx.beginPath();
- ctx.roundRect(-25,-20,50,62,12);
- ctx.fill();
- ctx.stroke();
-
- // یقه
-
- ctx.strokeStyle="#d8efff";
- ctx.lineWidth=3;
-
- ctx.beginPath();
- ctx.arc(0,-17,9,0,Math.PI);
- ctx.stroke();
-
- // خطوط لباس
-
- ctx.strokeStyle="#73c5ff";
- ctx.lineWidth=2;
-
- ctx.beginPath();
- ctx.moveTo(-17,-8);
- ctx.lineTo(-17,30);
- ctx.moveTo(17,-8);
- ctx.lineTo(17,30);
- ctx.stroke();
-
- // شماره پیراهن
-
- ctx.fillStyle="white";
- ctx.font="bold 17px Tahoma";
- ctx.textAlign="center";
- ctx.fillText("1",0,17);
-
- // شورت
-
- ctx.fillStyle="#063e85";
-
- ctx.beginPath();
- ctx.roundRect(-22,30,44,15,5);
- ctx.fill();
-
- ctx.strokeStyle="#72bfff";
- ctx.lineWidth=2;
-
- ctx.beginPath();
- ctx.moveTo(0,32);
- ctx.lineTo(0,44);
- ctx.stroke();
-
- // گردن
-
- ctx.fillStyle="#d99d73";
- ctx.fillRect(-7,-28,14,13);
-
- // گوش‌ها
-
- ctx.fillStyle="#e9b88e";
-
- ctx.beginPath();
- ctx.arc(-17,-36,5,0,Math.PI*2);
- ctx.arc(17,-36,5,0,Math.PI*2);
- ctx.fill();
-
- // سر
-
- ctx.fillStyle="#e9b88e";
- ctx.strokeStyle="#a66c4e";
- ctx.lineWidth=1.5;
-
- ctx.beginPath();
- ctx.arc(0,-39,17,0,Math.PI*2);
- ctx.fill();
- ctx.stroke();
-
- // مو
-
- ctx.fillStyle="#263044";
-
- ctx.beginPath();
- ctx.arc(0,-45,16,Math.PI,Math.PI*2);
- ctx.lineTo(15,-40);
- ctx.quadraticCurveTo(0,-49,-15,-40);
- ctx.closePath();
- ctx.fill();
-
- // چشم‌ها
-
- ctx.fillStyle="#172536";
-
- ctx.beginPath();
- ctx.arc(-6,-39,2,0,Math.PI*2);
- ctx.arc(6,-39,2,0,Math.PI*2);
- ctx.fill();
-
- // ابروها
-
- ctx.strokeStyle="#263044";
- ctx.lineWidth=2;
-
- ctx.beginPath();
- ctx.moveTo(-10,-44);
- ctx.lineTo(-3,-43);
- ctx.moveTo(3,-43);
- ctx.lineTo(10,-44);
- ctx.stroke();
-
- // لبخند
-
- ctx.strokeStyle="#925b4c";
- ctx.lineWidth=1.5;
-
- ctx.beginPath();
- ctx.arc(0,-33,5,.15,Math.PI-.15);
- ctx.stroke();
-
  ctx.restore();
-}
 
-/* دیوار دفاعی */
+ const glow=ctx.createRadialGradient(300,320,20,300,320,270);
+ glow.addColorStop(0,"#50d87812");
+ glow.addColorStop(1,"#00000000");
+ ctx.fillStyle=glow;ctx.fillRect(0,135,W,285);
+}
 
 function drawWall(){
- if(mode!=="free")return;
-
- for(let i=0;i<wallCount;i++){
-  const x=220+i*42;
-
-  ctx.fillStyle="#e8e8ed";
-  ctx.fillRect(x-12,222,24,49);
-
+ if(state.mode!=="free") return;
+ for(let i=0;i<4;i++){
+  const x=222+i*42;
+  ctx.fillStyle="#e9edf0";
+  ctx.fillRect(x-12,225,24,46);
   ctx.fillStyle="#d8a57e";
-  ctx.beginPath();
-  ctx.arc(x,212,12,0,Math.PI*2);
-  ctx.fill();
-
+  ctx.beginPath();ctx.arc(x,214,12,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#d52d36";
-  ctx.fillRect(x-12,226,24,16);
+  ctx.fillRect(x-12,231,24,15);
+  ctx.fillStyle="#fff";
+  ctx.fillRect(x-10,250,20,3);
  }
 }
 
-/* توپ */
-
-function drawBall(x,y){
+function drawKeeper(){
+ const x=state.keeperX, y=160, dive=state.keeperDive;
  ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(dive*.22);
 
- ctx.shadowColor="#000";
- ctx.shadowBlur=7;
+ ctx.fillStyle="#001b28";ctx.globalAlpha=.35;
+ ctx.beginPath();ctx.ellipse(0,78,35,8,0,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;
+ ctx.lineCap="round";
 
- const grad=ctx.createRadialGradient(
-  x-5,y-6,2,x,y,15
- );
+ function limb(x1,y1,x2,y2,color,width){
+  ctx.strokeStyle=color;ctx.lineWidth=width;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ const spread=dive*7;
 
- grad.addColorStop(0,"white");
- grad.addColorStop(1,"#b8c2ca");
+ limb(-10,30,-15-spread,68,"#172a43",17);
+ limb(-10,30,-15-spread,68,"#f1f3f5",10);
+ limb(10,30,15-spread,68,"#172a43",17);
+ limb(10,30,15-spread,68,"#f1f3f5",10);
 
- ctx.fillStyle=grad;
+ ctx.fillStyle="#101b2c";
+ ctx.beginPath();ctx.roundRect(-28-spread,62,25,13,5);ctx.fill();
+ ctx.beginPath();ctx.roundRect(5-spread,62,25,13,5);ctx.fill();
 
- ctx.beginPath();
- ctx.arc(x,y,13,0,Math.PI*2);
- ctx.fill();
+ for(const side of [-1,1]){
+  const hx=side*48+side*dive*9;
+  const hy=-28+side*dive*7;
+  limb(side*18,-8,side*34,-17,"#075db5",17);
+  limb(side*34,-17,hx,hy,"#0879df",14);
+  limb(side*34,-17,hx,hy,"#50b8ff",3);
+  ctx.fillStyle="#ffe34f";ctx.strokeStyle="#b78a16";ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(hx-10,hy-9,20,20,6);ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#fff3a1";ctx.lineWidth=3;
+  for(let i=0;i<4;i++){
+   ctx.beginPath();ctx.moveTo(hx-7+i*5,hy-5);
+   ctx.lineTo(hx-7+i*5,hy-14-(i===1||i===2?3:0));ctx.stroke();
+  }
+ }
 
- ctx.strokeStyle="#222";
- ctx.lineWidth=2;
- ctx.stroke();
+ const shirt=ctx.createLinearGradient(-25,-20,25,42);
+ shirt.addColorStop(0,"#36adff");shirt.addColorStop(.55,"#0879df");shirt.addColorStop(1,"#064caa");
+ ctx.fillStyle=shirt;ctx.strokeStyle="#eaf7ff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(-25,-20,50,62,11);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#fff";ctx.font="bold 17px Tahoma";ctx.textAlign="center";ctx.fillText("1",0,17);
+ ctx.fillStyle="#063e85";ctx.beginPath();ctx.roundRect(-22,30,44,15,5);ctx.fill();
 
- ctx.fillStyle="#222";
+ ctx.fillStyle="#d99d73";ctx.fillRect(-7,-29,14,15);
+ ctx.fillStyle="#e9b88e";ctx.beginPath();ctx.arc(0,-40,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#263044";ctx.beginPath();ctx.arc(0,-46,16,Math.PI,Math.PI*2);ctx.lineTo(15,-40);ctx.quadraticCurveTo(0,-50,-15,-40);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#172536";ctx.beginPath();ctx.arc(-6,-40,2,0,Math.PI*2);ctx.arc(6,-40,2,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 
+function drawBall(x,y,r=13){
+ ctx.save();
+ ctx.shadowColor="#000";ctx.shadowBlur=8;
+ const grad=ctx.createRadialGradient(x-5,y-6,2,x,y,r);
+ grad.addColorStop(0,"#fff");grad.addColorStop(1,"#b8c2ca");
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#202a33";ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle="#202a33";
  for(let i=0;i<5;i++){
   const a=i*Math.PI*2/5;
-
-  ctx.beginPath();
-  ctx.arc(
-   x+7*Math.cos(a),
-   y+7*Math.sin(a),
-   3,0,Math.PI*2
-  );
-  ctx.fill();
+  ctx.beginPath();ctx.arc(x+7*Math.cos(a),y+7*Math.sin(a),2.6,0,Math.PI*2);ctx.fill();
  }
-
  ctx.restore();
 }
 
-/* مسیر و افکت‌ها */
-
-function drawTrail(){
- if(mode!=="free"||path.length<2)return;
-
- ctx.save();
-
- ctx.shadowColor="#ffe34f";
- ctx.shadowBlur=13;
- ctx.strokeStyle="#ffe34f";
- ctx.lineWidth=5;
- ctx.lineCap="round";
- ctx.lineJoin="round";
-
- ctx.beginPath();
- ctx.moveTo(path[0].x,path[0].y);
-
- for(let p of path){
-  ctx.lineTo(p.x,p.y);
+function drawAim(){
+ if(state.mode==="free"&&state.path.length>1){
+  ctx.save();ctx.strokeStyle="#ffe34f";ctx.lineWidth=5;
+  ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.shadowColor="#ffe34f";ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(state.path[0].x,state.path[0].y);
+  for(const p of state.path)ctx.lineTo(p.x,p.y);
+  ctx.stroke();ctx.restore();
  }
-
- ctx.stroke();
- ctx.restore();
+ if(state.mode==="penalty"&&state.dragging&&state.startPoint){
+  const p=state.path[state.path.length-1];
+  if(p){
+   ctx.save();ctx.strokeStyle="#ffe34f";ctx.lineWidth=3;ctx.setLineDash([8,6]);
+   ctx.beginPath();ctx.moveTo(state.startPoint.x,state.startPoint.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+   ctx.restore();
+  }
+ }
 }
 
 function drawParticles(){
- for(let p of particles){
-  ctx.save();
-
-  ctx.globalAlpha=Math.max(0,p.life);
-  ctx.fillStyle=p.color;
-  ctx.shadowColor=p.color;
-  ctx.shadowBlur=8;
-
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,4,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.restore();
+ for(const p of state.particles){
+  ctx.save();ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size||4,0,Math.PI*2);ctx.fill();ctx.restore();
  }
 }
-
-/* نقاشی کامل */
 
 function draw(){
  drawField();
  drawWall();
  drawKeeper();
- drawTrail();
+ drawAim();
  drawParticles();
- drawBall(ball.x,ball.y);
-
- ctx.fillStyle="white";
- ctx.font="bold 15px Tahoma";
- ctx.textAlign="center";
-
- ctx.fillText(
-  mode==="penalty"?"PENALTY MODE":
-  mode==="keeper"?"GOALKEEPER MODE":
-  "FREE KICK MODE",
-  300,25
- );
+ drawBall(state.ball.x,state.ball.y);
+ ctx.fillStyle="#fff";ctx.font="bold 14px Tahoma";ctx.textAlign="center";
+ const labels={penalty:"PENALTY MODE",keeper:"GOALKEEPER MODE",free:"FREE KICK MODE"};
+ ctx.fillText(labels[state.mode],300,25);
+ if(state.mode==="keeper"){
+  ctx.fillStyle="#dceaf2";ctx.font="12px Tahoma";
+  ctx.fillText("انگشتت را حرکت بده تا دروازه‌بان جابه‌جا شود",300,405);
+ }
 }
 
-/* تبدیل مختصات صفحه به مختصات بازی */
+/* ---------------------- صدا ---------------------- */
 
-function pos(e){
+let audioContext=null;
+function playTone(freq=440,duration=.09,type="sine",volume=.045){
+ if(!state.sound)return;
+ try{
+  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.start();osc.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+function toggleSound(){
+ state.sound=!state.sound;
+ $("soundBtn").textContent=state.sound?"🔊 صدا: روشن":"🔇 صدا: خاموش";
+ if(state.sound)playTone(660,.1);
+}
+
+/* ---------------------- کنترل لمسی ---------------------- */
+
+function pointerPos(e){
  const r=canvas.getBoundingClientRect();
-
- return {
-  x:(e.clientX-r.left)*600/r.width,
-  y:(e.clientY-r.top)*420/r.height
- };
+ return {x:clamp((e.clientX-r.left)*W/r.width,0,W),
+         y:clamp((e.clientY-r.top)*H/r.height,0,H)};
 }
-
-/* کنترل لمسی */
 
 canvas.addEventListener("pointerdown",e=>{
- if(finished)return;
-
- const p=pos(e);
-
- if(mode==="keeper"){
-  dragging=true;
-
-  keeperX=Math.max(110,Math.min(490,p.x));
-
-  try{canvas.setPointerCapture(e.pointerId)}catch(err){}
-
-  draw();
-  return;
- }
-
- if(locked)return;
-
- dragging=true;
- start=p;
- path=[p];
-
+ if(state.finished)return;
+ const p=pointerPos(e);
+ state.dragging=true;
+ state.pointerId=e.pointerId;
  try{canvas.setPointerCapture(e.pointerId)}catch(err){}
-});
 
-canvas.addEventListener("pointermove",e=>{
- const p=pos(e);
-
- if(mode==="keeper"&&dragging&&!finished){
-  keeperX=Math.max(110,Math.min(490,p.x));
+ if(state.mode==="keeper"){
+  state.keeperX=clamp(p.x,115,485);
   draw();
   return;
  }
+ if(state.locked){state.dragging=false;return;}
 
- if(dragging&&mode==="free"&&!locked){
-  path.push(p);
-  draw();
+ if(state.mode==="penalty"){
+  state.startPoint={x:300,y:365};
+  state.path=[{x:300,y:365},p];
+ }else{
+  state.path=[{x:300,y:365},p];
  }
-});
-
-canvas.addEventListener("pointerup",e=>{
- if(!dragging)return;
-
- dragging=false;
-
- if(mode==="keeper")return;
-
- if(locked||finished)return;
-
- const p=pos(e);
-
- if(mode==="penalty"){
-  const dx=p.x-start.x;
-  const dy=p.y-start.y;
-
-  if(dy<-10){
-   penaltyShot(dx,dy);
-  }
- }
-
- if(mode==="free"){
-  if(path.length<3){
-   $("message").textContent="مسیر شوت رو طولانی‌تر بکش!";
-   path=[];
-   draw();
-   return;
-  }
-
-  freeShot();
- }
-});
-
-canvas.addEventListener("pointercancel",()=>{
- dragging=false;
- path=[];
  draw();
 });
 
-/* واکنش دروازه‌بان */
-
-function keeperReaction(targetX,targetY){
- const l=level();
-
- if(l==="easy")return .35;
- if(l==="pro")return .65;
- if(l==="nightmare")return .76;
-
- return 1;
-}
-
-/* پنالتی */
-
-function penaltyShot(dx,dy){
- locked=true;
- shots++;
-
- const targetX=Math.max(105,Math.min(495,300+dx*1.35));
- const targetY=Math.max(70,Math.min(195,180+dy*.45));
-
- const reaction=keeperReaction(targetX,targetY);
- const predicted=300+(targetX-300)*reaction;
-
- keeperX=predicted;
- keeperDive=targetX<300?-1:1;
-
- const distance=Math.abs(targetX-predicted);
- const l=level();
-
- let saved=false;
-
- const inside=
-  targetX>100&&targetX<500&&
-  targetY>65&&targetY<205;
-
- if(inside){
-  if(l==="legend"){
-   saved=true;
-  }else if(l==="easy"){
-   saved=distance<45&&Math.random()<.65;
-  }else if(l==="pro"){
-   saved=distance<70&&Math.random()<.8;
-  }else{
-   saved=distance<75&&Math.random()<.82;
+canvas.addEventListener("pointermove",e=>{
+ if(!state.dragging||e.pointerId!==state.pointerId)return;
+ const p=pointerPos(e);
+ if(state.mode==="keeper"){
+  if(!state.finished){
+   state.keeperX=clamp(p.x,115,485);
+   draw();
   }
+  return;
  }
+ if(state.locked)return;
+ const last=state.path[state.path.length-1];
+ if(!last||Math.hypot(p.x-last.x,p.y-last.y)>4){
+  state.path.push(p);
+  if(state.path.length>100)state.path.splice(1,2);
+ }
+ draw();
+});
 
- update();
+function releasePointer(e){
+ if(!state.dragging)return;
+ if(e.pointerId!==undefined&&state.pointerId!==null&&e.pointerId!==state.pointerId)return;
+ state.dragging=false;
+ state.pointerId=null;
+ if(state.mode==="keeper")return;
+ if(state.locked||state.finished){state.path=[];return;}
 
- animateBall(
-  [{x:300,y:365},{x:targetX,y:targetY}],
-  ()=>{
-   finishShot(inside,saved,"penalty");
-  },
-  .055
- );
+ if(state.mode==="penalty"){
+  const p=pointerPos(e);
+  const dx=p.x-300,dy=p.y-365;
+  if(dy<-18&&Math.hypot(dx,dy)>35)penaltyShot(dx,dy);
+  else{
+   state.path=[];setMessage("برای شوت، از توپ به سمت دروازه بکش ⚽");draw();
+  }
+ }else if(state.mode==="free"){
+  const p=pointerPos(e);
+  const last=state.path[state.path.length-1];
+  if(last&&Math.hypot(p.x-last.x,p.y-last.y)>2)state.path.push(p);
+  if(state.path.length<3){
+   state.path=[];setMessage("مسیرت رو کمی بلندتر رسم کن!");draw();return;
+  }
+  freeShot();
+ }
+}
+canvas.addEventListener("pointerup",releasePointer);
+canvas.addEventListener("pointercancel",e=>{
+ state.dragging=false;state.pointerId=null;
+ if(state.mode==="free"&&!state.locked)state.path=[];
+ draw();
+});
+
+/* ---------------------- محاسبه برخورد ---------------------- */
+
+function pointInsideGoal(p){
+ return p.x>102&&p.x<498&&p.y>68&&p.y<199;
 }
 
-/* کاهش نقاط مسیر */
-
-function simplifyPath(points,maxPoints=16){
- if(points.length<=maxPoints)return points;
-
- const result=[];
-
- for(let i=0;i<maxPoints;i++){
-  const index=Math.round(
-   i*(points.length-1)/(maxPoints-1)
-  );
-
-  result.push(points[index]);
+function segmentHitsRect(a,b,left,right,top,bottom){
+ const steps=Math.max(4,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/5));
+ for(let i=0;i<=steps;i++){
+  const t=i/steps;
+  const x=a.x+(b.x-a.x)*t;
+  const y=a.y+(b.y-a.y)*t;
+  if(x>=left&&x<=right&&y>=top&&y<=bottom)return true;
  }
+ return false;
+}
 
+function pathHitsWall(points){
+ for(let i=1;i<points.length;i++){
+  if(segmentHitsRect(points[i-1],points[i],199,401,205,276))return true;
+ }
+ return false;
+}
+
+function simplifyPath(points,maxPoints=32){
+ if(points.length<=maxPoints)return points.slice();
+ const out=[];
+ for(let i=0;i<maxPoints;i++){
+  const index=Math.round(i*(points.length-1)/(maxPoints-1));
+  out.push(points[index]);
+ }
+ return out;
+}
+
+function smoothPath(points){
+ if(points.length<3)return points.slice();
+ const result=[points[0]];
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  result.push({x:(a.x+2*b.x+c.x)/4,y:(a.y+2*b.y+c.y)/4});
+ }
+ result.push(points[points.length-1]);
  return result;
 }
 
-/* ضربه آزاد */
+/* ---------------------- انیمیشن توپ ---------------------- */
 
- function freeShot(){
- locked=true;
- shots++;
-
- const points=simplifyPath(
-  path.map(p=>({x:p.x,y:p.y})),
-  16
- );
-
- path=[];
-
- const last=points[points.length-1];
-
- const inside=
-  last.x>90&&last.x<510&&
-  last.y>55&&last.y<215;
-
- const l=level();
-
- let reaction;
-
- if(l==="easy")reaction=.15;
- else if(l==="pro")reaction=.35;
- else if(l==="nightmare")reaction=.52;
- else reaction=1;
-
- keeperX=300+(last.x-300)*reaction;
- keeperDive=last.x<300?-1:1;
-
- const distance=Math.abs(last.x-keeperX);
-
- let saved=false;
-
- if(inside){
-  if(l==="legend"){
-   saved=true;
-  }else if(l==="easy"){
-   saved=distance<35&&Math.random()<.35;
-  }else if(l==="pro"){
-   saved=distance<50&&Math.random()<.55;
-  }else{
-   saved=distance<65&&Math.random()<.65;
-  }
- }
-
- let wallHit=false;
-
- for(let p of points){
-  if(p.y>210&&p.y<275&&p.x>205&&p.x<395){
-   wallHit=true;
-   break;
-  }
- }
-
- animateBall(points,()=>{
-  if(wallHit){
-   finishShot(false,true,"wall");
-  }else{
-   finishShot(inside,saved,"free");
-  }
- },.14);
- }
-
-function animateBall(points,callback,speed=.055){
- if(points.length<2){
-  locked=false;
-  return;
- }
-
- const token=gameToken;
-
- let segment=0;
- let progress=0;
-
+function animateBall(points,callback,speed=.06){
+ const token=state.token;
+ const route=smoothPath(points);
+ if(route.length<2){state.locked=false;return;}
+ let segment=0,progress=0;
  function frame(){
-  if(token!==gameToken)return;
-
-  if(segment>=points.length-1){
-   animationId=null;
+  if(token!==state.token)return;
+  if(segment>=route.length-1){
+   state.animationId=0;
+   state.ball={...route[route.length-1]};
+   draw();
    callback();
    return;
   }
-
+  const a=route[segment],b=route[segment+1];
   progress+=speed;
-
-  const a=points[segment];
-  const b=points[segment+1];
-
-  ball.x=a.x+(b.x-a.x)*Math.min(progress,1);
-  ball.y=a.y+(b.y-a.y)*Math.min(progress,1);
-
-  if(progress>=1){
-   segment++;
-   progress=0;
-  }
-
-  draw();
-
-  animationId=requestAnimationFrame(frame);
- }
-
- animationId=requestAnimationFrame(frame);
-}
-
-/* شوت بات */
-
-function botShot(){
- if(mode!=="keeper"||finished||locked||shots>=total)return;
-
- locked=true;
- shots++;
-
- const l=level();
-
- let targetX;
-
- if(l==="easy"){
-  targetX=110+Math.random()*380;
- }else if(l==="pro"){
-  targetX=Math.random()<.5
-   ?120+Math.random()*110
-   :370+Math.random()*110;
- }else if(l==="nightmare"){
-  targetX=Math.random()<.5
-   ?110+Math.random()*100
-   :390+Math.random()*100;
- }else{
-  targetX=Math.random()<.5
-   ?105+Math.random()*80
-   :415+Math.random()*80;
- }
-
- const targetY=85+Math.random()*95;
-
- botTarget={x:targetX,y:targetY};
-
- $("message").textContent="شوت بات! بگیرش! 🧤";
-
- update();
-
- animateBall([
-  {x:300,y:365},
-  {x:300+(targetX-300)*.4,y:270},
-  {x:targetX,y:targetY}
- ],()=>{
-  const distance=Math.abs(targetX-keeperX);
-  const saved=distance<55;
-
-  keeperDive=targetX<keeperX?-1:1;
-
-  if(saved){
-   score++;
-
-   $("message").textContent="مهار فوق‌العاده! 🧤🔥";
-
-   makeParticles(targetX,targetY,"#ffe34f");
-  }else{
-   $("message").textContent="گل شد! بات امتیاز گرفت! 😈";
-  }
-
-  endRound();
- },.045);
-}
-
-/* نتیجه ضربه */
-
-function finishShot(inside,saved,type){
- if(type==="wall"){
-  $("message").textContent="برخورد به دیوار دفاعی! 🧱";
- }else if(!inside){
-  $("message").textContent="توپ بیرون رفت! 😅";
- }else if(saved){
-  $("message").textContent="دروازه‌بان گرفت! 🧤";
- }else{
-  score++;
-
-  $("message").textContent="گـــــل! چه شوتی! 🔥";
-
-  makeParticles(ball.x,ball.y,"#ffe34f");
- }
-
- if(type==="free"&&!inside){
-  $("message").textContent="ضربه آزاد از کنار دروازه رفت! 😅";
- }
-
- endRound();
-}
-
-/* ذرات */
-
-function makeParticles(x,y,color){
- for(let i=0;i<18;i++){
-  const angle=Math.random()*Math.PI*2;
-  const speed=2+Math.random()*5;
-
-  particles.push({
-   x,y,
-   life:1,
-   color,
-   vx:Math.cos(angle)*speed,
-   vy:Math.sin(angle)*speed
-  });
- }
-}
-
-function animateParticles(){
- for(let p of particles){
-  p.x+=p.vx;
-  p.y+=p.vy;
-
-  p.vx*=.98;
-  p.vy*=.98;
-
-  p.life-=.025;
- }
-
- particles=particles.filter(p=>p.life>0);
-}
-
-/* پایان هر دور */
-
-function endRound(){
- update();
-
- later(()=>{
-  if(shots>=total){
-   finished=true;
-
-   const title=mode==="keeper"?"مهارهای تو":"گل‌های تو";
-
-   $("result").textContent=title+": "+score+" از 5";
-
-   $("message").textContent=
-    mode==="keeper"
-    ?score>=4?"دیوار غیرقابل عبور! 🏆":"تمرین کن، قهرمان! 💪"
-    :score>=4?"قهرمان پنالتی‌ها شدی! 🏆"
-    :score>=2?"خوب بازی کردی! 👏"
-    :"دوباره تلاش کن! 💪";
-  }
-
-  ball={x:300,y:365};
-  keeperDive=0;
-  botTarget=null;
-  particles=[];
-  path=[];
-
-  if(mode!=="keeper"){
-   keeperX=300;
-  }
-
-  locked=false;
-  draw();
-
-  if(mode==="keeper"&&!finished&&shots<total){
-   $("message").textContent="آماده شوت بعدی باش! ⚽";
-
-   later(()=>{
-    if(mode===
+  const t=Math.min(progress,1);
