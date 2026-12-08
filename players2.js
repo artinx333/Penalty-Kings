@@ -98,3 +98,21 @@ end=function(kind){
  b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
  starRow.append(b);
 });
+
+// شانس معجزه‌ی رونالدو جلوی افسانه‌ای
+const endRonaldo=end;
+end=function(kind){
+ const p=STARS[star];
+ if(mode<2&&lv===4&&p.name==='رونالدو'&&kind==='save'){
+  S.lucky=false;
+  if(Math.random()<1/9000){
+   S.k={x:S.ball.x<200?300:100,y:250}; // دروازه‌بان جا می‌ماند
+   p.magic=true;
+   endRonaldo(kind);
+   p.magic=false;
+   S.msg='معجزه! 🐐';
+   return;
+  }
+ }
+ endRonaldo(kind);
+};
