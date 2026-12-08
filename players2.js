@@ -31,3 +31,14 @@ end=function(kind){
  }
  endBefore(kind);
 };
+
+// فدریکو والورده
+{
+ const i=STARS.push({name:'والورده',num:'۸',color:'#e5e7eb',curve:true,power:true,magic:true})-1;
+ const b=document.createElement('button');
+ b.textContent='والورده ۸';
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+}
