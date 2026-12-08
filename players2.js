@@ -53,3 +53,17 @@ end=function(kind){
  b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
  starRow.append(b);
 }
+
+// بنزما و یامال
+[
+ {name:'بنزما',num:'۹',color:'#e5e7eb',power:true,chance:[1,1,1,0,0]},
+ {name:'یامال',num:'۱۰',color:'#a50044',curve:true,chance:[1,1,1,0,0]}
+].forEach(p=>{
+ const i=STARS.push(p)-1;
+ const b=document.createElement('button');
+ b.textContent=`${p.name} ${p.num}`;
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+});
