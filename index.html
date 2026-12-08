@@ -709,6 +709,7 @@ function simplifyPath(points,maxPoints=16){
  return result;
 }
 
+
 function freeShot(){
  locked=true;
  shots++;
@@ -722,15 +723,25 @@ function freeShot(){
 
  const last=points[points.length-1];
 
+ // محدوده گل کمی بزرگ‌تر شد
  const inside=
-  last.x>100&&last.x<500&&
-  last.y>65&&last.y<205;
+  last.x>90&&last.x<510&&
+  last.y>55&&last.y<215;
 
- keeperX=300+(last.x-300)*keeperReaction(last.x,last.y);
+ const l=level();
+
+ // واکنش ضعیف‌تر در ضربه آزاد
+ let reaction;
+
+ if(l==="easy")reaction=.15;
+ else if(l==="pro")reaction=.35;
+ else if(l==="nightmare")reaction=.52;
+ else reaction=1;
+
+ keeperX=300+(last.x-300)*reaction;
  keeperDive=last.x<300?-1:1;
 
  const distance=Math.abs(last.x-keeperX);
- const l=level();
 
  let saved=false;
 
@@ -738,14 +749,15 @@ function freeShot(){
   if(l==="legend"){
    saved=true;
   }else if(l==="easy"){
-   saved=distance<60&&Math.random()<.55;
+   saved=distance<35&&Math.random()<.35;
   }else if(l==="pro"){
-   saved=distance<85&&Math.random()<.75;
+   saved=distance<50&&Math.random()<.55;
   }else{
-   saved=distance<85&&Math.random()<.78;
+   saved=distance<65&&Math.random()<.65;
   }
  }
 
+ // برخورد با دیوار
  let wallHit=false;
 
  for(let p of points){
@@ -754,6 +766,17 @@ function freeShot(){
    break;
   }
  }
+
+ // سرعت بالای توپ حفظ شد
+ animateBall(points,()=>{
+  if(wallHit){
+   finishShot(false,true,"wall");
+  }else{
+   finishShot(inside,saved,"free");
+  }
+ },.14);
+}
+ 
 
  animateBall(points,()=>{
   if(wallHit){
