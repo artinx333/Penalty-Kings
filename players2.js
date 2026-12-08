@@ -82,3 +82,19 @@ end=function(kind){
  b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
  starRow.append(b);
 });
+
+// کین، لواندوفسکی، رافینیا و طارمی
+[
+ {name:'هری کین',num:'۹',color:'#dc2626',curve:true,power:true,chance:[1,1,1,1,0]},
+ {name:'لواندوفسکی',num:'۹',color:'#b91c1c',power:true,chance:[1,1,1,1,0]},
+ {name:'رافینیا',num:'۱۱',color:'#a50044',curve:true,chance:[1,1,1,1,0]},
+ {name:'طارمی',num:'۹',color:'#15803d',power:true,chance:[1,1,1,1,0]}
+].forEach(p=>{
+ const i=STARS.push(p)-1;
+ const b=document.createElement('button');
+ b.textContent=`${p.name} ${p.num}`;
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+});
