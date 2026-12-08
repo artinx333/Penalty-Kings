@@ -67,3 +67,18 @@ end=function(kind){
  b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
  starRow.append(b);
 });
+
+// بلینگهام، صلاح و دی‌بروینه
+[
+ {name:'بلینگهام',num:'۵',color:'#e5e7eb',power:true,chance:[1,1,1,1,0]},
+ {name:'صلاح',num:'۱۰',color:'#7f1d3d',curve:true,chance:[1,1,1,1,0]},
+ {name:'دی‌بروینه',num:'۱۱',color:'#0ea5e9',curve:true,power:true,chance:[1,1,1,1,0]}
+].forEach(p=>{
+ const i=STARS.push(p)-1;
+ const b=document.createElement('button');
+ b.textContent=`${p.name} ${p.num}`;
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+});
