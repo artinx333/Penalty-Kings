@@ -42,3 +42,14 @@ end=function(kind){
  b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
  starRow.append(b);
 }
+
+// فرمین لوپز
+{
+ const i=STARS.push({name:'فرمین لوپز',num:'۷',color:'#a50044',curve:true,power:true,magic:true})-1;
+ const b=document.createElement('button');
+ b.textContent='فرمین لوپز ۷';
+ b.style.flexBasis='40%';
+ b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{star=i;[...starRow.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+ starRow.append(b);
+}
