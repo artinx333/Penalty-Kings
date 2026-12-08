@@ -983,7 +983,7 @@ function simplifyPath(points,maxPoints=16){
 
 /* ضربه آزاد */
 
-function freeShot(){
+ function freeShot(){
  locked=true;
  shots++;
 
@@ -1037,8 +1037,6 @@ function freeShot(){
   }
  }
 
- update();
-
  animateBall(points,()=>{
   if(wallHit){
    finishShot(false,true,"wall");
@@ -1046,9 +1044,7 @@ function freeShot(){
    finishShot(inside,saved,"free");
   }
  },.14);
-}
-
-/* حرکت توپ */
+ }
 
 function animateBall(points,callback,speed=.055){
  if(points.length<2){
