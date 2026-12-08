@@ -11,7 +11,7 @@ html,body{height:100%;margin:0}
 body{background:#0c1b3a;color:#fff;font-family:Vazirmatn,Tahoma,sans-serif;display:flex;justify-content:center;align-items:center}
 #box{position:relative;width:min(100%,60vh,440px);aspect-ratio:5/8}
 canvas{width:100%;height:100%;touch-action:none;display:block}
-#menu{position:absolute;inset:0;background:#0c1b3aee;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px;overflow:auto}
+#menu{position:absolute;inset:0;background:#0c1b3aee;display:flex;flex-direction:column;justify-content:safe center;gap:10px;padding:20px;overflow:auto}
 h1{margin:0;font-size:2.4rem;font-weight:900;color:#ffd23f;text-align:center}
 p{margin:0;text-align:center;line-height:1.8}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -30,6 +30,8 @@ button[aria-pressed=true],#go{background:#ffd23f;border-color:#ffd23f;color:#0c1
 <div class="row" id="modes"></div>
 <div class="row" id="levels"></div>
 <p id="help"></p>
+<p>رنگ لباس دروازه‌بان</p>
+<div class="row" id="kits"></div>
 <button id="go">شروع بازی</button>
 </div>
 </div>
@@ -37,6 +39,7 @@ button[aria-pressed=true],#go{background:#ffd23f;border-color:#ffd23f;color:#0c1
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const MODES=['شوت‌زن','کاشته‌زن','دروازه‌بان'];
 const HELP=['از روی توپ انگشتت را تا نقطه‌ی هدف بکش. مسیر قوسی = شوت کات‌دار.','مثل شوت‌زن، ولی دیوار دفاعی هست. آرام بکشی توپ بلندتر می‌رود؛ با کات دورش بزن.','هر جای دروازه را لمس کنی، همان‌جا شیرجه می‌زنی. توپ کات‌دار گولت می‌زند.'];
+const COLORS=['#ff5a36','#ffd23f','#a855f7','#06b6d4','#ec4899','#111827','#f8fafc'];
 // read: احتمال خواندن شوت، speed/reach: دروازه‌بان، time: زمان شوت حریف، curve: کات حریف
 const LV=[
 {n:'مبتدی',read:.2,speed:170,reach:30,time:1.6,curve:0,hint:0},
@@ -44,17 +47,53 @@ const LV=[
 {n:'حرفه‌ای',read:.7,speed:390,reach:40,time:.9,curve:60,hint:.65},
 {n:'کابوس',read:.93,speed:620,reach:47,time:.65,curve:100,hint:2},
 {n:'افسانه‌ای',read:1,speed:999,reach:60,time:.52,curve:130,hint:2}];
-let mode=0,lv=0,S=null,path=null,parts=[],shake=0,last=0,ac;
+let mode=0,lv=0,S=null,path=null,parts=[],shake=0,last=0,ac,crowd,kit=COLORS[0];
+try{kit=localStorage.getItem('kit')||kit}catch(e){}
 
 function pick(){
  [['modes',MODES,mode,i=>mode=i],['levels',LV.map(l=>l.n),lv,i=>lv=i]].forEach(([id,list,cur,set])=>{
   $(id).innerHTML='';
   list.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{set(i);pick()};$(id).append(b)})});
  $('help').textContent=HELP[mode];
+ $('kits').innerHTML='';
+ COLORS.forEach(c=>{
+  const b=document.createElement('button');
+  b.style.cssText=`flex:1;height:36px;padding:0;background:${c};border:${c===kit?'4px solid #4ade80':'2px solid #fff5'}`;
+  b.setAttribute('aria-label','رنگ '+c);
+  b.onclick=()=>{kit=c;try{localStorage.setItem('kit',c)}catch(e){}pick()};
+  $('kits').append(b);
+ });
 }
 function beep(f,d=.15,type='square'){
  try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.08,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
 }
+// صدای هواداران
+function startCrowd(){
+ try{
+  ac=ac||new AudioContext();ac.resume();
+  if(crowd)return;
+  const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=buf.getChannelData(0);
+  let v=0;
+  for(let i=0;i<d.length;i++){v=(v+.04*(Math.random()*2-1))/1.02;d[i]=v*3}
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter();
+  crowd=ac.createGain();
+  src.buffer=buf;src.loop=true;
+  filter.type='bandpass';filter.frequency.value=600;filter.Q.value=.6;
+  crowd.gain.value=0;
+  src.connect(filter).connect(crowd).connect(ac.destination);
+  src.start();
+ }catch(e){}
+}
+function cheer(peak,sec,rest=.12){
+ if(!crowd)return;
+ const t=ac.currentTime,p=crowd.gain;
+ p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);
+ p.linearRampToValueAtTime(peak,t+.2);
+ p.linearRampToValueAtTime(rest,t+sec);
+}
+// طبل تشویق
+setInterval(()=>{if(S&&S.phase==='wait')[0,250,500].forEach(ms=>setTimeout(()=>beep(90,.12,'triangle'),ms))},3000);
+
 const rnd=(a,b)=>a+Math.random()*(b-a),fa=n=>n.toLocaleString('fa-IR');
 
 function newShot(){
@@ -78,6 +117,7 @@ function end(kind){
  S.msg={goal:'گُــل!',save:'مهار شد!',post:'تیرک!',out:'بیرون!',wall:'خورد به دیوار!'}[kind];
  S.phase='done';S.timer=1.6;shake=kind==='post'||goal?.35:.1;
  beep(good?660:150,.4,good?'square':'sawtooth');
+ cheer(good?.9:.3,good?2.5:1.2);
  if(good){beep(880,.5);for(let i=0;i<90;i++)parts.push({x:S.ball.x,y:S.ball.y,vx:rnd(-180,180),vy:rnd(-300,60),c:`hsl(${rnd(0,360)},90%,60%)`,life:rnd(.6,1.5)})}
 }
 function finish(){
@@ -85,6 +125,7 @@ function finish(){
  try{best=+localStorage.getItem(key)||0;localStorage.setItem(key,Math.max(best,S.score))}catch(e){}
  $('result').textContent=`${S.score>=4?'قهرمان شدی! 🏆':S.score>=2?'بد نبود! 👏':'دوباره تلاش کن 💪'} امتیاز: ${fa(S.score)} از ۶، رکورد: ${fa(Math.max(best,S.score))}`;
  $('menu').style.display='flex';S=null;
+ cheer(.4,2,0);
 }
 function update(dt){
  shake=Math.max(0,shake-dt);
@@ -124,12 +165,38 @@ function update(dt){
 }
 function line(x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-function man(x,y,shirt,tilt=0,up=false){
- g.save();g.translate(x,y);g.rotate(tilt);
+function shape(c,pts){g.fillStyle=c;g.beginPath();pts.forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.fill()}
+function man(x,y,shirt){
+ g.save();g.translate(x,y);
  line(-6,12,-10,34,'#111',8);line(6,12,10,34,'#111',8);
  line(0,-14,0,12,shirt,22);
- const h=up?-34:4;line(-10,-12,-26,h,shirt,7);line(10,-12,26,h,shirt,7);
- dot(-26,h,6,'#fff');dot(26,h,6,'#fff');dot(0,-30,10,'#e8b48a');
+ line(-10,-12,-26,4,shirt,7);line(10,-12,26,4,shirt,7);
+ dot(-26,4,6,'#fff');dot(26,4,6,'#fff');dot(0,-30,10,'#e8b48a');
+ g.restore();
+}
+// دروازه‌بان با جزئیات
+function keeper(x,y,tilt,up){
+ const trim=kit==='#f8fafc'?'#111827':'#fff',h=up?-36:2;
+ g.save();g.translate(x,y);g.rotate(tilt);
+ for(const s of[-1,1]){
+  line(s*6,12,s*9,23,'#e8b48a',7);
+  line(s*9,23,s*11,34,kit,7);
+  line(s*11,35,s*16,35,'#000',7);
+  line(s*11,-12,s*21,(h-12)/2,kit,9);
+  line(s*21,(h-12)/2,s*28,h,kit,7);
+  dot(s*29,h,7,'#4ade80');
+  for(let f=-1;f<2;f++)line(s*29+f*4,h,s*29+f*5,h-10,'#4ade80',3);
+  dot(s*29,h,3,'#fff');
+ }
+ shape('#0f172a',[[-11,6],[11,6],[13,18],[2,18],[0,12],[-2,18],[-13,18]]);
+ shape(kit,[[-13,-18],[13,-18],[11,8],[-11,8]]);
+ line(-12,-15,-9,6,trim,2);line(12,-15,9,6,trim,2);
+ line(-5,-18,0,-14,trim,3);line(0,-14,5,-18,trim,3);
+ text('۱',0,2,13,trim);
+ dot(0,-29,10,'#e8b48a');
+ g.fillStyle='#3b2314';g.beginPath();g.arc(0,-31,10.5,Math.PI,0);g.fill();
+ dot(-4,-29,1.6,'#000');dot(4,-29,1.6,'#000');
+ line(-3,-23,3,-23,'#7c2d12',1.5);
  g.restore();
 }
 function text(s,x,y,size,c='#fff'){g.font=`900 ${size}px Vazirmatn,Tahoma`;g.textAlign='center';g.direction='rtl';g.lineWidth=5;g.strokeStyle='#0c1b3a';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
@@ -146,7 +213,7 @@ function draw(now){
  line(60,150,60,297,'#fff',7);line(340,150,340,297,'#fff',7);line(60,150,340,150,'#fff',7);
  if(S){
   const k=S.k,tilt=Math.max(-1.4,Math.min(1.4,(k.x-200)/70));
-  man(k.x,k.y+(S.phase==='wait'?Math.sin(now/180)*4:0),mode===2?'#ffd23f':lv===4?'#a855f7':'#ff5a36',tilt,tilt!==0||lv>2);
+  keeper(k.x,k.y+(S.phase==='wait'?Math.sin(now/180)*4:0),tilt,tilt!==0||lv>2);
   if(mode===1)for(let i=-1;i<2;i++)man(S.wallX+i*30,362-(S.phase==='fly'?Math.sin(Math.PI*Math.min(1,S.t*1.6))*12:0),'#3b82f6');
   if(mode===2){
    man(S.start.x-30,525,'#ef4444');
@@ -184,8 +251,8 @@ cv.onpointerup=e=>{
  const err=power>.85?18:3;
  launch(b.x+rnd(-err,err),b.y+rnd(-err,err),Math.max(-130,Math.min(130,bend)),1.1-power*.55,mode===1?105-power*55:20);
 };
-$('go').onclick=()=>{S={n:0,score:0,log:[]};parts=[];newShot();$('menu').style.display='none'};
-$('back').onclick=()=>{S=null;path=null;$('menu').style.display='flex'};
+$('go').onclick=()=>{S={n:0,score:0,log:[]};parts=[];newShot();$('menu').style.display='none';startCrowd();cheer(.35,2)};
+$('back').onclick=()=>{S=null;path=null;$('menu').style.display='flex';cheer(0,.3,0)};
 function loop(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
 pick();requestAnimationFrame(loop);
 </script>
